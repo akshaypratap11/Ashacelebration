@@ -2,6 +2,7 @@ import React from "react";
 import { setRequestLocale } from "next-intl/server";
 import { Hero } from "@/components/sections/Hero";
 import { Worlds } from "@/components/sections/Worlds";
+import { Stats } from "@/components/sections/Stats";
 import { PackagesSection } from "@/components/sections/PackagesSection";
 import { HotelRoomsSection } from "@/components/sections/HotelRoomsSection";
 import { Moments } from "@/components/sections/Moments";
@@ -24,6 +25,9 @@ export default async function HomePage({ params }: HomePageProps) {
 
       {/* 3 Main Sanctuaries: Marriage Lawn, Party Lawn, Hotel */}
       <Worlds locale={locale as Locale} />
+
+      {/* Animated Counter Stats (auto-hidden when empty) */}
+      <Stats locale={locale as Locale} />
 
       {/* Boutique Hotel & Guest Rooms (auto-hidden when empty) */}
       <HotelRoomsSection />
