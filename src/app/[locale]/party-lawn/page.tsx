@@ -1,21 +1,18 @@
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { VenuePage } from "@/components/venue/VenuePage";
-import { venues, pick, type Locale } from "@/data/site-content";
+import { venues, site, pick, type Locale } from "@/data/site-content";
 
 type Props = { params: Promise<{ locale: Locale }> };
+const v = venues["party-lawn"];
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;
-  const v = venues["party-lawn"];
-  return {
-    title: `${pick(v.name, locale)} | Asha Celebration`,
-    description: pick(v.tagline, locale),
-  };
+  return { title: `${pick(v.name, locale)} | ${site.name}`, description: pick(v.tagline, locale) };
 }
 
-export default async function PartyLawnPage({ params }: Props) {
+export default async function Page({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
-  return <VenuePage v={venues["party-lawn"]} locale={locale} />;
+  return <VenuePage v={v} locale={locale} />;
 }
