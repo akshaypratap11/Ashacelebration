@@ -1,7 +1,6 @@
 import React from "react";
 import { Link } from "@/i18n/routing";
 import { getLocale } from "next-intl/server";
-import { GoldDivider } from "./GoldDivider";
 import { site, hero, worlds, pick, isPlaceholder, type Locale } from "@/data/site-content";
 import { MapPin, Phone, Mail, ArrowUpRight } from "lucide-react";
 
@@ -35,7 +34,7 @@ export async function Footer() {
             </p>
 
             <div className="pt-2">
-              <span className="inline-block text-[11px] uppercase tracking-[0.2em] text-gold/80 border border-gold/30 px-3 py-1 rounded-[2px]">
+              <span className="inline-block text-[11px] uppercase tracking-[0.2em] text-gold/80 font-medium">
                 {isHi ? "शाही सत्कार और परंपरा" : "Royal Warmth & Celebrations"}
               </span>
             </div>
@@ -160,11 +159,8 @@ export async function Footer() {
           </div>
         </div>
 
-        {/* Subtle Diamond Divider */}
-        <GoldDivider dark className="my-6 opacity-40" />
-
         {/* Bottom Bar: Copyright & Editorial Note */}
-        <div className="pt-4 flex flex-col sm:flex-row items-center justify-between text-xs text-ivory-dark/60 font-light gap-3">
+        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-ivory-dark/60 font-light gap-3">
           <p>
             © {new Date().getFullYear()} {site.name}. {isHi ? "सर्वाधिकार सुरक्षित।" : "All rights reserved."}
           </p>

@@ -25,28 +25,22 @@ export function PlaceholderImage({
   return (
     <div
       className={cn(
-        "relative w-full overflow-hidden rounded-sm bg-[#FAF7EE] border border-[#DEC272]/70 flex flex-col items-center justify-center p-6 text-center select-none shadow-xs group",
+        "relative w-full overflow-hidden bg-ivory-dark/50 flex flex-col items-center justify-center p-6 pb-12 text-center select-none group",
         resolvedRatio,
         className
       )}
       role="img"
       aria-label={label}
     >
-      {/* Corner accents */}
-      <div className="absolute top-2 left-2 w-3 h-3 border-t border-l border-gold-500/60 pointer-events-none" />
-      <div className="absolute top-2 right-2 w-3 h-3 border-t border-r border-gold-500/60 pointer-events-none" />
-      <div className="absolute bottom-2 left-2 w-3 h-3 border-b border-l border-gold-500/60 pointer-events-none" />
-      <div className="absolute bottom-2 right-2 w-3 h-3 border-b border-r border-gold-500/60 pointer-events-none" />
-
-      {/* Decorative center camera/frame icon */}
-      <div className="w-10 h-10 rounded-full border border-gold-400/50 bg-white/60 flex items-center justify-center text-gold-600 mb-2.5 shadow-2xs group-hover:border-gold-500 transition-colors">
+      {/* Minimal clean camera icon without box border, positioned in upper center */}
+      <div className="w-8 h-8 flex items-center justify-center text-gold/75 mb-1.5 transition-transform duration-500 group-hover:scale-105">
         <svg
           width="20"
           height="20"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
-          strokeWidth="1.5"
+          strokeWidth="1.25"
           strokeLinecap="round"
           strokeLinejoin="round"
         >
@@ -55,11 +49,11 @@ export function PlaceholderImage({
         </svg>
       </div>
 
-      <span className="font-heading text-sm sm:text-base font-bold text-ink-900 tracking-wide max-w-xs leading-snug">
+      <span className="font-serif text-xs sm:text-sm text-maroon/80 font-normal tracking-wider uppercase max-w-xs leading-snug">
         {label}
       </span>
       {sublabel && (
-        <span className="text-[11px] text-ink-500 tracking-wider uppercase mt-1 font-medium">
+        <span className="text-[10px] text-ink/40 tracking-[0.18em] uppercase mt-0.5 font-medium">
           {sublabel}
         </span>
       )}

@@ -4,13 +4,16 @@ import { moments, pick, type Locale } from "@/data/site-content";
 
 export function Moments({ locale }: { locale: Locale }) {
   return (
-    <section className="bg-ivory-dark py-20 md:py-28" aria-label="Moments">
-      <div className="mx-auto max-w-[1280px] px-5 md:px-8">
-        <p className="mb-3 text-xs font-medium uppercase tracking-[0.22em] text-gold">
+    <section
+      className="bg-ivory-dark py-28 md:py-40 lg:py-44 border-t border-gold/20"
+      aria-label="Moments"
+    >
+      <div className="mx-auto max-w-[1280px] px-5 md:px-8 mb-8 sm:mb-10">
+        <p className="text-xs font-medium uppercase tracking-[0.24em] text-gold">
           {locale === "hi" ? "अनुभव" : "The experience"}
         </p>
       </div>
-      <ul className="flex snap-x snap-mandatory gap-5 overflow-x-auto px-5 pb-4 md:px-[max(2rem,calc((100vw-1280px)/2))]">
+      <ul className="flex snap-x snap-mandatory gap-6 overflow-x-auto px-5 pb-6 md:px-[max(2rem,calc((100vw-1280px)/2))]">
         {moments.map((m, i) => (
           <li key={i} className="w-[78%] shrink-0 snap-start sm:w-[44%] lg:w-[30%]">
             {m.image ? (
@@ -25,7 +28,9 @@ export function Moments({ locale }: { locale: Locale }) {
             ) : (
               <PlaceholderImage label={pick(m.label, locale)} ratio="4/5" />
             )}
-            <p className="mt-3 font-serif text-xl text-maroon">{pick(m.label, locale)}</p>
+            <p className="mt-4 font-serif text-xl sm:text-2xl text-maroon">
+              {pick(m.label, locale)}
+            </p>
           </li>
         ))}
       </ul>
