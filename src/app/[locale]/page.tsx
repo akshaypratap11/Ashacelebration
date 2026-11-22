@@ -6,6 +6,7 @@ import { Stats } from "@/components/sections/Stats";
 import { PackagesSection } from "@/components/sections/PackagesSection";
 import { HotelTeaser } from "@/components/sections/HotelTeaser";
 import { Moments } from "@/components/sections/Moments";
+import { Testimonials } from "@/components/sections/Testimonials";
 import { FaqSection } from "@/components/sections/FaqSection";
 import { ContactSection } from "@/components/sections/ContactSection";
 import { type Locale } from "@/data/site-content";
@@ -37,6 +38,9 @@ export default async function HomePage({ params }: HomePageProps) {
 
       {/* Visual Splendor Moments Strip */}
       <Moments locale={locale as Locale} />
+
+      {/* Guest Testimonials Quote Carousel (auto-hidden when empty) */}
+      <Testimonials locale={locale as Locale} />
 
       {/* Questions & Answers (auto-hidden when empty) */}
       <FaqSection />
