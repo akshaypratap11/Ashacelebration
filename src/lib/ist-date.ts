@@ -8,7 +8,7 @@
 const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
 
 /**
- * Formats paise into Indian Rupee string (e.g. 18000000 -> "₹1,80,000")
+ * Formats paise into Indian Rupee string (e.g. 5000000 -> "₹50,000")
  */
 export function formatMoneyPaise(
   paise: number,

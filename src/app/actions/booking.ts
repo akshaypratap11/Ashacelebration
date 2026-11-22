@@ -56,16 +56,20 @@ export async function createBookingAction(formData: unknown) {
 
     const { booking, tokenDepositPaise } = await createVenueBooking(parsed.data);
 
-    // Initialize Razorpay order for 25% token deposit
-    const orderRes = await createRazorpayOrder({
-      amountPaise: tokenDepositPaise,
-      receipt: booking.bookingRef,
-      notes: {
-        bookingId: booking.id,
-        bookingRef: booking.bookingRef,
-        clientName: booking.clientName,
-      },
-    });
+    // Initialize Razorpay order for token deposit if amount > 0
+    let razorpayOrder = null;
+    if (tokenDepositPaise > 0) {
+      const orderRes = await createRazorpayOrder({
+        amountPaise: tokenDepositPaise,
+        receipt: booking.bookingRef,
+        notes: {
+          bookingId: booking.id,
+          bookingRef: booking.bookingRef,
+          clientName: booking.clientName,
+        },
+      });
+      razorpayOrder = orderRes.order;
+    }
 
     revalidatePath("/admin/bookings");
     revalidatePath("/booking");
@@ -76,7 +80,7 @@ export async function createBookingAction(formData: unknown) {
       bookingId: booking.id,
       tokenDepositPaise,
       totalAmountPaise: booking.totalAmountPaise,
-      razorpayOrder: orderRes.order,
+      razorpayOrder,
       clientName: booking.clientName,
       clientPhone: booking.clientPhone,
     };
@@ -145,7 +149,7 @@ export async function confirmPaymentAction({
           razorpayOrderId,
           razorpayPaymentId,
           razorpaySignature,
-          notes: "Online 25% Advance Token",
+          notes: "Online Advance Token",
         },
       });
 
@@ -199,7 +203,7 @@ export async function submitInquiryAction(data: unknown) {
     return {
       success: true,
       inquiryId: inquiry.id,
-      message: "Thank you! Our celebration concierge will call you shortly.",
+      message: "Thank you! Our management team will connect with you.",
     };
   } catch (err) {
     console.error("Inquiry submission error:", err);

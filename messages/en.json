@@ -1,16 +1,11 @@
 {
   "brand": {
-    "name": "Asha Celebration",
-    "tagline": "Grand Weddings • Regal Celebrations • Luxury Stay",
-    "location": "Bypass Road, Civil Lines",
-    "phone": "+91 9458586766",
-    "whatsapp": "+91 9458586766",
-    "email": "celebrations@ashacelebration.com"
+    "name": "Asha Celebration"
   },
   "nav": {
     "marriageLawn": "Marriage Lawn",
     "partyLawn": "Party Lawn",
-    "hotel": "Hotel & Rooms",
+    "hotel": "Hotel with Rooms",
     "experience": "Experience",
     "packages": "Packages",
     "gallery": "Gallery",
@@ -19,94 +14,30 @@
     "admin": "Staff Portal"
   },
   "hero": {
-    "badge": "Premier Royal Venue of the Region",
-    "titleLine1": "Where Grand Weddings Become",
-    "titleLine2": "Timeless Family Memories",
-    "subtitle": "Sprawling across 65,000 sq.ft. of lush royal acreage, Asha Celebration unites magnificent open-air lawns, banquet grandeur, and 16 luxurious suites for the quintessential Indian wedding experience.",
-    "ctaBook": "Reserve Your Date",
-    "ctaExplore": "Explore Lawns & Hotel",
-    "statGuests": "2,000+ Guests",
-    "statGuestsSub": "Banqueting capacity",
-    "statLawns": "2 Royal Lawns",
-    "statLawnsSub": "Marriage & Party lawns",
-    "statRooms": "16 Luxury Rooms",
-    "statRoomsSub": "AC suites & family stay",
-    "statExclusivity": "1 Wedding / Day",
-    "statExclusivitySub": "Total lawn exclusivity"
+    "ctaBook": "Check Availability",
+    "ctaExplore": "Explore Spaces"
   },
   "venuesSection": {
-    "badge": "Our Sanctuaries of Celebration",
-    "title": "Three Distinct Royal Spaces",
-    "subtitle": "Whether orchestrating a 2,000-guest royal wedding procession or an intimate twilight Sangeet, Asha Celebration offers purpose-built spaces crafted with regal finesse."
-  },
-  "marriageLawn": {
-    "slug": "marriage-lawn",
-    "title": "The Grand Marriage Lawn",
-    "tag": "Palatial Open-Air Grounds for Grand Indian Weddings",
-    "capacity": "800 - 2,000 Guests",
-    "size": "45,000 sq. ft. manicured grass",
-    "priceNote": "From ₹1,80,000 / day",
-    "summary": "Designed specifically for majestic Hindu and Indian ceremonies, featuring an elevated grand Mandap platform, 120-ft illuminated Baraat aisle, dual bridal green rooms, and dedicated dining pavilions.",
-    "features": [
-      "Elevated ceremonial Mandap stage with 360-degree guest visibility",
-      "Expansive dining court accommodating up to 40 simultaneous food counters",
-      "Two air-conditioned bridal preparation suites with private washrooms",
-      "Sound-buffered orchestra & DJ dance pavilion with heavy-duty acoustic trusses",
-      "Dedicated 100% DG generator backup (250 kVA) with zero-dropout transfer",
-      "Ample valet parking court for 250+ cars with dedicated security attendants"
-    ],
-    "cta": "Check Marriage Lawn Availability"
-  },
-  "partyLawn": {
-    "slug": "party-lawn",
-    "title": "The Emerald Party Lawn",
-    "tag": "Intimate & Festive Setting for Sangeet, Haldi & Cocktails",
-    "capacity": "150 - 600 Guests",
-    "size": "20,000 sq. ft. landscaped lawns",
-    "priceNote": "From ₹75,000 / slot",
-    "summary": "Surrounded by swaying palms and amber fairy canopies, the Party Lawn offers the ideal lively ambience for Sangeet dance battles, daytime Haldi-Mehendi celebrations, ring ceremonies, and anniversary feasts.",
-    "features": [
-      "Built-in amphitheatre stage for high-energy Sangeet performances",
-      "Fairy-light canopy & bespoke mood lighting integrated throughout the trees",
-      "Cocktail bar & live-counter cabana setups with stone-paved walkways",
-      "Flexible morning, evening, and sunset slot availability",
-      "Dedicated acoustic limit compliance for uninterrupted late evening music",
-      "Seamless indoor-outdoor transit with private patio access"
-    ],
-    "cta": "Check Party Lawn Availability"
-  },
-  "hotelSection": {
-    "badge": "Guest Hospitality",
-    "title": "Boutique Hotel & Luxury Suites",
-    "subtitle": "16 elegantly appointed on-premises rooms designed so the bride, groom, elders, and out-of-town baraatis relax in total comfort without ever leaving the celebration grounds.",
-    "features": [
-      "Bridal Royal Suite with salon vanity mirrors, expansive wardrobes, and lounge",
-      "Deluxe Air-Conditioned Rooms with King-size plush spring mattresses",
-      "24/7 Hot Water, High-Speed Wi-Fi, and round-the-clock room dining service",
-      "Direct ground-level access for elders and wheel-chair friendly corridors"
-    ],
-    "bridalSuite": "Bridal Maharaja Suite",
-    "bridalSuiteDesc": "Expansive 450 sq.ft. suite with Hollywood makeup mirrors, full-length dressing mirrors, and private sitting room for family ceremonies.",
-    "deluxeRoom": "Deluxe AC Guest Room",
-    "deluxeRoomDesc": "Comfortable air-conditioned haven with clean linens, electric kettle, flat-screen TV, and modern bathroom for guests.",
-    "cta": "Book Hotel Rooms"
+    "badge": "Our Spaces",
+    "title": "Celebration Spaces",
+    "subtitle": "Discover our marriage lawn, party lawn, and hotel accommodations for your celebrations."
   },
   "booking": {
-    "title": "Reserve Your Celebration Date",
-    "subtitle": "Select your venue, preferred date, and celebration slot. Our real-time calendar prevents double bookings and guarantees venue exclusivity.",
+    "title": "Check Date Availability",
+    "subtitle": "Select your venue and preferred celebration date.",
     "step1": "1. Choose Space & Date",
     "step2": "2. Select Add-on Services",
     "step3": "3. Guest & Contact Details",
-    "step4": "4. Secure Token Advance",
-    "selectVenue": "Select Venue or Service",
-    "venueMarriageLawn": "Marriage Lawn (Grand Wedding)",
-    "venuePartyLawn": "Party Lawn (Sangeet / Party)",
-    "venueHotelOnly": "Hotel Rooms Only",
+    "step4": "4. Complete Request",
+    "selectVenue": "Select Space",
+    "venueMarriageLawn": "Marriage Lawn",
+    "venuePartyLawn": "Party Lawn",
+    "venueHotelOnly": "Hotel Rooms",
     "selectDate": "Event Date (IST)",
     "slotType": "Celebration Slot",
-    "slotMorning": "Morning & Lunch (09:00 AM - 03:30 PM)",
-    "slotEvening": "Evening & Dinner (05:00 PM - 02:00 AM)",
-    "slotFullDay": "Full Day Exclusivity (24 Hours)",
+    "slotMorning": "Morning Slot",
+    "slotEvening": "Evening Slot",
+    "slotFullDay": "Full Day (24 Hours)",
     "guestCount": "Expected Guest Count",
     "eventType": "Occasion / Event Type",
     "eventWedding": "Wedding & Reception",
@@ -118,75 +49,35 @@
     "clientPhone": "WhatsApp Mobile Number",
     "clientEmail": "Email Address (Optional)",
     "clientCity": "Your City / Hometown",
-    "notes": "Special Requests (Mandap theme, catering style, arrival time)",
-    "priceBreakdown": "Transparent Investment Breakdown",
+    "notes": "Special Requests",
+    "priceBreakdown": "Pricing Details",
     "baseVenueCharge": "Base Lawn / Venue Fee",
-    "includedRooms": "Complimentary Bridal Suite Included",
-    "advanceDeposit": "Advance Reservation Token (25%)",
-    "balanceOnArrival": "Balance Due 7 Days Prior to Event",
+    "includedRooms": "Included Accommodations",
+    "advanceDeposit": "Token Advance Deposit",
+    "balanceOnArrival": "Balance Due",
     "instantPay": "Pay Token via UPI / Cards / Razorpay",
-    "payViaWhatsApp": "Reserve via WhatsApp Concierge",
-    "checkingAvailability": "Checking real-time calendar availability...",
+    "payViaWhatsApp": "Inquire via WhatsApp",
+    "checkingAvailability": "Checking availability...",
     "dateAvailable": "Date is Available! Lock in your reservation today.",
     "dateBooked": "This date & slot is already booked. Please choose another date or contact our concierge.",
     "successTitle": "Reservation Requested Successfully!",
     "successMessage": "Booking Reference: {bookingRef}. Our venue manager will connect with you immediately."
   },
   "packages": {
-    "badge": "Curated Offerings",
+    "badge": "Packages",
     "title": "Celebration Packages",
-    "subtitle": "Thoughtfully bundled venue, stay, and decor services designed to eliminate stress and guarantee flawless execution.",
-    "pkg1Title": "Royal Lawn Exclusivity",
-    "pkg1Tag": "Ideal for families with their own catering & decor partners",
-    "pkg1Price": "₹1,80,000",
-    "pkg1Items": [
-      "Exclusive 24-hr access to Grand Marriage Lawn",
-      "Complimentary Bridal Maharaja Suite + 2 Guest AC Rooms",
-      "Full 250 kVA DG Generator Power Backup",
-      "Valet parking staff & dedicated security guards",
-      "Venue cleaning & waste clearance crew"
-    ],
-    "pkg2Title": "The Grand Celebration",
-    "pkg2Tag": "Our most popular complete hospitality bundle",
-    "pkg2Price": "₹3,75,000",
-    "pkg2Items": [
-      "Both Marriage Lawn & Party Lawn for multi-day ceremonies",
-      "10 AC Hotel Rooms for immediate family & baraat",
-      "Signature entrance floral gateway & royal mandap truss",
-      "Complete ambient festival lighting & chandeliers",
-      "Dedicated venue manager & coordinator on site"
-    ],
-    "pkg3Title": "The Maharaja Imperial",
-    "pkg3Tag": "All-inclusive turnkey wedding experience",
-    "pkg3Price": "Custom Quote",
-    "pkg3Items": [
-      "Complete 3-day property buyout (All Lawns + All 16 Hotel Rooms)",
-      "Bespoke themed floral & fabric decor by master artisans",
-      "Curated multi-cuisine banquet setup & live counters",
-      "Baraat elephant/horse coordination & DJ sound setup",
-      "VIP bridal concierge service & luggage handling"
-    ]
+    "subtitle": "Packages will be tailored to your guest count and chosen services."
   },
   "faq": {
-    "badge": "Got Questions?",
-    "title": "Frequently Asked Questions",
-    "q1": "How does the date reservation process work?",
-    "a1": "You can check available dates on this portal and reserve by paying a 25% token deposit online or via bank transfer. We immediately lock the date in our database with a strict zero-double-booking transaction guarantee.",
-    "q2": "Are guest rooms included with the lawn booking?",
-    "a2": "Yes! Every Grand Marriage Lawn booking includes complimentary access to our air-conditioned Bridal Maharaja Suite and 2 executive preparation rooms. Additional hotel rooms can be added as required.",
-    "q3": "Can we bring our own caterer and decorator?",
-    "a3": "Absolutely. You are welcome to bring your preferred certified catering teams and decor specialists. We also provide our panel of award-winning in-house decorators if you prefer a hassle-free turnkey experience.",
-    "q4": "Is generator power backup included?",
-    "a4": "Yes, our high-capacity 250 kVA silent diesel generator ensures seamless 100% power backup for all lighting, sound, air conditioning, and mandap ceremonies with zero interruptions.",
-    "q5": "What are the cancellation and date rescheduling terms?",
-    "a5": "Date changes can be accommodated up to 60 days before the scheduled event subject to lawn availability. Please refer to our reservation contract or speak to our venue director for custom timelines."
+    "badge": "Frequently Asked Questions",
+    "title": "Frequently Asked Questions"
   },
   "footer": {
-    "tagline": "Crafting timeless celebrations and cherished wedding memories with royal Indian hospitality.",
+    "tagline": "Asha Celebration — Marriage Lawn, Party Lawn & Hotel.",
     "quickLinks": "Quick Links",
     "venues": "Venues & Spaces",
     "contactInfo": "Direct Contacts",
-    "timings": "Open 24 Hours for Celebrations • Office: 9 AM - 9 PM",
-    "rights": "All rights reserved. Asha Celebration Venue & Hotel."
+    "timings": "Timings: TBD",
+    "rights": "All rights reserved. Asha Celebration."
   }
 }

@@ -143,7 +143,7 @@ model Room {
   nameHi             String
   floor              Int            @default(1)
   maxGuests          Int            @default(3)
-  pricePerNightPaise Int            // in paise (e.g. 350000 = Rs 3,500)
+  pricePerNightPaise Int            // in paise integer
   amenitiesEn        String[]
   amenitiesHi        String[]
   images             String[]

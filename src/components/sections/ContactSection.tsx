@@ -1,19 +1,27 @@
 "use client";
 
 import React, { useState, useTransition } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale } from "next-intl";
 import { Card } from "@/ui/Card";
-import { Badge } from "@/ui/Badge";
 import { Button } from "@/ui/Button";
 import { RoyalFlourish } from "@/ui/Ornament";
-import { MapPin, Phone, Mail, Clock, MessageCircle, Send, CheckCircle2 } from "lucide-react";
+import { MapPin, Phone, Mail, Clock, Send, CheckCircle2 } from "lucide-react";
 import { submitInquiryAction } from "@/app/actions/booking";
+import { SITE_CONTENT, isPlaceholder } from "@/data/site-content";
 
 export function ContactSection() {
-  const tBrand = useTranslations("brand");
+  const locale = useLocale() as "en" | "hi";
+  const { business } = SITE_CONTENT;
+
   const [isPending, startTransition] = useTransition();
   const [submitted, setSubmitted] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+
+  const hasPhone = !isPlaceholder(business.phone);
+  const hasWhatsapp = !isPlaceholder(business.whatsapp);
+  const hasAddress = !isPlaceholder(business.address[locale]);
+  const hasEmail = !isPlaceholder(business.email);
+  const hasTimings = !isPlaceholder(business.timings[locale]);
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -44,138 +52,133 @@ export function ContactSection() {
   };
 
   return (
-    <section className="py-20 sm:py-28 bg-[#FAF7F2] text-ink-900">
+    <section className="py-16 sm:py-24 bg-[#FAF7F2] text-ink-900">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <Badge variant="gold" className="mb-3">
-            Connect With Our Concierge
-          </Badge>
-          <h2 className="font-heading text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-ink-900">
-            Visit & Plan Your Auspicious Day
+        <div className="text-center max-w-2xl mx-auto mb-14">
+          <span className="text-xs font-semibold uppercase tracking-widest text-gold-800 bg-gold-100 px-3 py-1 rounded-sm border border-gold-300/50">
+            Contact & Inquiries
+          </span>
+          <h2 className="font-heading text-3xl sm:text-4xl font-bold tracking-tight text-ink-900 mt-3">
+            Connect With Us
           </h2>
-          <RoyalFlourish className="my-3 opacity-80" />
-          <p className="text-sm sm:text-base text-ink-600 leading-relaxed">
-            Schedule an in-person walkthrough of our grand marriage lawn, lush party lawn, and suites, or discuss custom dates with our venue director.
+          <RoyalFlourish className="my-2.5 opacity-80" />
+          <p className="text-xs sm:text-sm text-ink-600 leading-relaxed">
+            Inquire about marriage lawn, party lawn, or hotel room availability.
           </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
-          {/* Left: Contact Info & Map Card */}
+          {/* Left: Contact Info Card */}
           <div className="space-y-6">
             <Card ornate className="bg-white">
               <h3 className="font-heading text-xl font-bold text-ink-900 mb-4">
-                Asha Celebration Venue Office
+                {business.wordmark} Office
               </h3>
               <div className="space-y-4 text-sm text-ink-700">
                 <div className="flex items-start gap-3">
                   <MapPin className="w-5 h-5 text-crimson-700 shrink-0 mt-0.5" />
                   <div>
                     <div className="font-semibold text-ink-900">Venue Address</div>
-                    <div>{tBrand("location")}</div>
+                    <div className={hasAddress ? "text-ink-800" : "text-ink-400 font-mono text-xs"}>
+                      {hasAddress ? business.address[locale] : "TODO_ADDRESS"}
+                    </div>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
                   <Phone className="w-5 h-5 text-gold-600 shrink-0 mt-0.5" />
                   <div>
-                    <div className="font-semibold text-ink-900">Direct Phone</div>
-                    <a
-                      href={`tel:${tBrand("phone")}`}
-                      className="hover:text-crimson-700 font-medium"
-                    >
-                      {tBrand("phone")}
-                    </a>
+                    <div className="font-semibold text-ink-900">Phone</div>
+                    {hasPhone ? (
+                      <a
+                        href={`tel:${business.phone}`}
+                        className="hover:text-crimson-700 font-medium"
+                      >
+                        {business.phone}
+                      </a>
+                    ) : (
+                      <div className="text-ink-400 font-mono text-xs">TODO_PHONE</div>
+                    )}
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
-                  <MessageCircle className="w-5 h-5 text-green-600 shrink-0 mt-0.5" />
+                  <Mail className="w-5 h-5 text-gold-600 shrink-0 mt-0.5" />
                   <div>
-                    <div className="font-semibold text-ink-900">WhatsApp Official</div>
+                    <div className="font-semibold text-ink-900">Email</div>
+                    <div className={hasEmail ? "text-ink-800" : "text-ink-400 font-mono text-xs"}>
+                      {hasEmail ? business.email : "TODO_EMAIL"}
+                    </div>
+                  </div>
+                </div>
+
+                {hasTimings && (
+                  <div className="flex items-start gap-3">
+                    <Clock className="w-5 h-5 text-gold-600 shrink-0 mt-0.5" />
+                    <div>
+                      <div className="font-semibold text-ink-900">Office Timings</div>
+                      <div>{business.timings[locale]}</div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Action buttons (only enabled if real contact details exist) */}
+              {(hasPhone || hasWhatsapp) && (
+                <div className="mt-6 pt-6 border-t border-gold-200/50 flex flex-col sm:flex-row gap-3">
+                  {hasPhone && (
+                    <a href={`tel:${business.phone}`} className="flex-1">
+                      <Button variant="default" className="w-full gap-2">
+                        <Phone className="w-4 h-4" />
+                        <span>Call Venue</span>
+                      </Button>
+                    </a>
+                  )}
+                  {hasWhatsapp && (
                     <a
-                      href={`https://wa.me/${tBrand("whatsapp").replace(/[^0-9]/g, "")}?text=Namaste%20Asha%20Celebration,%20I%20would%20like%20to%20plan%20a%20visit.`}
+                      href={`https://wa.me/${business.whatsapp.replace(/[^0-9]/g, "")}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-green-600 hover:underline font-medium"
+                      className="flex-1"
                     >
-                      Chat on WhatsApp Now →
+                      <Button variant="whatsapp" className="w-full gap-2">
+                        <span>WhatsApp</span>
+                      </Button>
                     </a>
-                  </div>
+                  )}
                 </div>
-
-                <div className="flex items-start gap-3">
-                  <Clock className="w-5 h-5 text-gold-600 shrink-0 mt-0.5" />
-                  <div>
-                    <div className="font-semibold text-ink-900">Inspection & Office Timings</div>
-                    <div>Monday to Sunday: 09:00 AM – 09:00 PM (IST)</div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Action buttons */}
-              <div className="mt-6 pt-6 border-t border-gold-200/50 flex flex-col sm:flex-row gap-3">
-                <a
-                  href={`tel:${tBrand("phone")}`}
-                  className="flex-1"
-                >
-                  <Button variant="default" className="w-full gap-2">
-                    <Phone className="w-4 h-4" />
-                    <span>Call Venue Manager</span>
-                  </Button>
-                </a>
-                <a
-                  href={`https://wa.me/${tBrand("whatsapp").replace(/[^0-9]/g, "")}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex-1"
-                >
-                  <Button variant="whatsapp" className="w-full gap-2">
-                    <MessageCircle className="w-4 h-4" />
-                    <span>WhatsApp Concierge</span>
-                  </Button>
-                </a>
-              </div>
+              )}
             </Card>
 
-            {/* Google Map Mock / Embed Container */}
-            <div className="relative h-64 w-full rounded-sm overflow-hidden border border-[#E9DFCE] shadow-sm bg-ivory-200 flex items-center justify-center text-center p-6">
-              <div>
-                <MapPin className="w-8 h-8 text-crimson-700 mx-auto mb-2" />
-                <h4 className="font-heading font-bold text-ink-900 text-base">
-                  Convenient Prime Highway Location
-                </h4>
-                <p className="text-xs text-ink-600 max-w-sm mt-1">
-                  Easily accessible with wide approach roads for Baraat processions, tour buses, and VIP valet parking.
-                </p>
-                <a
-                  href="https://maps.google.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-block mt-3 text-xs font-semibold text-crimson-700 underline underline-offset-4 hover:text-crimson-800"
-                >
-                  Open in Google Maps Navigation →
-                </a>
-              </div>
+            {/* Location Notice */}
+            <div className="p-6 rounded-sm border border-[#E9DFCE] bg-white text-center">
+              <MapPin className="w-7 h-7 text-crimson-700 mx-auto mb-2 opacity-80" />
+              <h4 className="font-heading font-bold text-ink-900 text-sm">
+                Location & Directions
+              </h4>
+              <p className="text-xs text-ink-500 mt-1">
+                Official Google Maps navigation coordinates and landmark guidance will be published once verified.
+              </p>
             </div>
           </div>
 
-          {/* Right: Quick Inquiry Form */}
+          {/* Right: Event Inquiry Form */}
           <Card ornate className="bg-white">
             <h3 className="font-heading text-xl font-bold text-ink-900 mb-1">
               Send an Event Inquiry
             </h3>
             <p className="text-xs text-ink-600 mb-6">
-              Share your celebration details and our senior event coordinator will respond with a tailored proposal.
+              Fill in your celebration requirements and our management will contact you.
             </p>
 
             {submitted ? (
               <div className="p-8 text-center bg-forest-50 border border-forest-300 rounded-sm">
                 <CheckCircle2 className="w-12 h-12 text-forest-700 mx-auto mb-3" />
-                <h4 className="font-heading text-xl font-bold text-forest-900">
+                <h4 className="font-heading text-lg font-bold text-forest-900">
                   Inquiry Received!
                 </h4>
-                <p className="text-sm text-forest-800 mt-2">
-                  Namaste! Our venue director will review your event details and reach out within 2 hours.
+                <p className="text-xs text-forest-800 mt-2">
+                  Thank you! Our venue team will get in touch regarding your requested date.
                 </p>
                 <Button
                   onClick={() => setSubmitted(false)}
@@ -203,7 +206,7 @@ export function ContactSection() {
                       name="name"
                       type="text"
                       required
-                      placeholder="e.g. Ramesh Verma"
+                      placeholder="Your Name"
                       className="w-full h-10 px-3 text-sm rounded-sm border border-[#E9DFCE] bg-ivory-50 text-ink-900 focus:outline-none focus:border-gold-500"
                     />
                   </div>
@@ -215,7 +218,7 @@ export function ContactSection() {
                       name="phone"
                       type="tel"
                       required
-                      placeholder="e.g. 9876543210"
+                      placeholder="10-digit mobile number"
                       className="w-full h-10 px-3 text-sm rounded-sm border border-[#E9DFCE] bg-ivory-50 text-ink-900 focus:outline-none focus:border-gold-500"
                     />
                   </div>
@@ -253,16 +256,15 @@ export function ContactSection() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-semibold uppercase tracking-wider text-ink-700 mb-1">
-                      Preferred Venue Space
+                      Preferred Space
                     </label>
                     <select
                       name="selectedVenueSlug"
                       className="w-full h-10 px-3 text-sm rounded-sm border border-[#E9DFCE] bg-ivory-50 text-ink-900 focus:outline-none focus:border-gold-500"
                     >
-                      <option value="marriage-lawn">Grand Marriage Lawn</option>
-                      <option value="party-lawn">Emerald Party Lawn</option>
-                      <option value="hotel-rooms">Hotel Rooms Only</option>
-                      <option value="both-lawns">Both Lawns (Full Property)</option>
+                      <option value="marriage-lawn">Marriage Lawn</option>
+                      <option value="party-lawn">Party Lawn</option>
+                      <option value="hotel">Hotel with Rooms</option>
                     </select>
                   </div>
                   <div>
@@ -272,7 +274,7 @@ export function ContactSection() {
                     <input
                       name="estimatedGuests"
                       type="number"
-                      placeholder="e.g. 500"
+                      placeholder="Approximate count"
                       className="w-full h-10 px-3 text-sm rounded-sm border border-[#E9DFCE] bg-ivory-50 text-ink-900 focus:outline-none focus:border-gold-500"
                     />
                   </div>
@@ -285,7 +287,7 @@ export function ContactSection() {
                   <textarea
                     name="message"
                     rows={3}
-                    placeholder="Tell us about your catering preferences, stage decor ideas, or room needs..."
+                    placeholder="Enter any additional requirements or questions..."
                     className="w-full p-3 text-sm rounded-sm border border-[#E9DFCE] bg-ivory-50 text-ink-900 focus:outline-none focus:border-gold-500"
                   />
                 </div>
@@ -297,7 +299,7 @@ export function ContactSection() {
                   className="w-full py-3 gap-2 font-semibold"
                 >
                   <Send className="w-4 h-4" />
-                  <span>{isPending ? "Sending Inquiry..." : "Submit Event Inquiry"}</span>
+                  <span>{isPending ? "Submitting..." : "Submit Inquiry"}</span>
                 </Button>
               </form>
             )}

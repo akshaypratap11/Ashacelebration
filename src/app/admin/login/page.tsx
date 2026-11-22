@@ -8,6 +8,7 @@ import { Button } from "@/ui/Button";
 import { Badge } from "@/ui/Badge";
 import { RoyalFlourish } from "@/ui/Ornament";
 import { Lock, Mail, Loader2, AlertCircle } from "lucide-react";
+import { SITE_CONTENT } from "@/data/site-content";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -43,12 +44,13 @@ export default function AdminLoginPage() {
           <Badge variant="gold" className="bg-gold-500/20 text-gold-300 border-gold-400/40 mb-3">
             Internal Staff Portal
           </Badge>
-          <h1 className="font-heading text-3xl font-bold tracking-wide text-[#FAF7EE]">
-            Asha Celebration
+          {/* Text-only Wordmark (Requirement 5) */}
+          <h1 className="font-heading text-3xl font-bold tracking-widest text-[#FAF7EE]">
+            {SITE_CONTENT.business.wordmark.toUpperCase()}
           </h1>
           <RoyalFlourish className="my-2 opacity-80 text-gold-400" />
-          <p className="text-xs text-ivory-200/70">
-            Administrative Management & Availability Control
+          <p className="text-xs text-ivory-200/70 uppercase tracking-wider">
+            Management & Availability Control
           </p>
         </div>
 
@@ -114,9 +116,7 @@ export default function AdminLoginPage() {
           </form>
 
           <div className="mt-6 pt-6 border-t border-gold-500/20 text-center text-[11px] text-ivory-200/50">
-            Demo Super Admin: <span className="text-gold-300 font-mono">admin@ashacelebration.com</span>
-            <br />
-            Password: <span className="text-gold-300 font-mono">AshaAdmin@2026!</span>
+            Admin Account: <span className="text-gold-300 font-mono">admin@ashacelebration.com</span>
           </div>
         </Card>
       </div>

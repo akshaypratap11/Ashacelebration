@@ -1,31 +1,37 @@
 import React from "react";
 import { Link } from "@/i18n/routing";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, getLocale } from "next-intl/server";
 import { RoyalFlourish } from "@/ui/Ornament";
-import { MapPin, Phone, Mail, Clock, ShieldCheck } from "lucide-react";
+import { MapPin, Phone, Mail, Clock } from "lucide-react";
+import { SITE_CONTENT, isPlaceholder } from "@/data/site-content";
 
 export async function Footer() {
   const t = await getTranslations("footer");
-  const tBrand = await getTranslations("brand");
   const tNav = await getTranslations("nav");
+  const locale = (await getLocale()) as "en" | "hi";
+  const { business } = SITE_CONTENT;
+
+  const hasPhone = !isPlaceholder(business.phone);
+  const hasEmail = !isPlaceholder(business.email);
+  const hasAddress = !isPlaceholder(business.address[locale]);
 
   return (
     <footer className="bg-[#171513] text-[#FAF7EE] pt-16 pb-24 sm:pb-16 border-t border-gold-500/20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Top brand ornament */}
+        {/* Top text-only wordmark (Requirement 5) */}
         <div className="text-center mb-10">
           <RoyalFlourish className="opacity-75" />
           <h3 className="font-heading text-2xl sm:text-3xl font-bold tracking-widest text-gold-400 mt-2">
-            ASHA CELEBRATION
+            {business.wordmark.toUpperCase()}
           </h3>
-          <p className="text-xs sm:text-sm text-gold-200/80 mt-1 max-w-md mx-auto">
-            {t("tagline")}
+          <p className="text-xs text-gold-200/80 mt-1 max-w-md mx-auto uppercase tracking-wider">
+            Marriage Lawn • Party Lawn • Hotel
           </p>
         </div>
 
-        {/* 4-column footer grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 py-10 border-y border-gold-500/15">
-          {/* Col 1: About & Location */}
+        {/* 3-column footer grid */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-10 py-10 border-y border-gold-500/15">
+          {/* Col 1: Spaces */}
           <div className="space-y-4">
             <h4 className="font-heading text-base font-semibold text-gold-300 tracking-wider">
               {t("venues")}
@@ -36,7 +42,7 @@ export async function Footer() {
                   href="/marriage-lawn"
                   className="hover:text-gold-300 transition-colors"
                 >
-                  {tNav("marriageLawn")} (800 - 2,000 Guests)
+                  {tNav("marriageLawn")}
                 </Link>
               </li>
               <li>
@@ -44,7 +50,7 @@ export async function Footer() {
                   href="/party-lawn"
                   className="hover:text-gold-300 transition-colors"
                 >
-                  {tNav("partyLawn")} (150 - 600 Guests)
+                  {tNav("partyLawn")}
                 </Link>
               </li>
               <li>
@@ -52,15 +58,7 @@ export async function Footer() {
                   href="/hotel"
                   className="hover:text-gold-300 transition-colors"
                 >
-                  {tNav("hotel")} (16 Luxury Suites)
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/packages"
-                  className="hover:text-gold-300 transition-colors"
-                >
-                  {tNav("packages")}
+                  {tNav("hotel")}
                 </Link>
               </li>
             </ul>
@@ -103,46 +101,22 @@ export async function Footer() {
             <div className="space-y-3 text-sm text-ivory-200/80">
               <div className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-gold-400 shrink-0 mt-0.5" />
-                <span>{tBrand("location")}</span>
+                <span>
+                  {hasAddress ? business.address[locale] : "Address: TODO_ADDRESS"}
+                </span>
               </div>
               <div className="flex items-center gap-2.5">
                 <Phone className="w-4 h-4 text-gold-400 shrink-0" />
-                <a
-                  href={`tel:${tBrand("phone")}`}
-                  className="hover:text-gold-300 transition-colors"
-                >
-                  {tBrand("phone")}
-                </a>
+                <span>
+                  {hasPhone ? business.phone : "Phone: TODO_PHONE"}
+                </span>
               </div>
               <div className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-gold-400 shrink-0" />
-                <span>{tBrand("email")}</span>
+                <span>
+                  {hasEmail ? business.email : "Email: TODO_EMAIL"}
+                </span>
               </div>
-              <div className="flex items-start gap-2.5">
-                <Clock className="w-4 h-4 text-gold-400 shrink-0 mt-0.5" />
-                <span className="text-xs text-gold-200/90">{t("timings")}</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Col 4: Exclusivity Guarantee */}
-          <div className="space-y-4 bg-ink-800/60 p-5 rounded-sm border border-gold-500/20">
-            <div className="flex items-center gap-2 text-gold-300">
-              <ShieldCheck className="w-5 h-5" />
-              <h4 className="font-heading text-sm font-semibold tracking-wider">
-                100% Exclusivity Promise
-              </h4>
-            </div>
-            <p className="text-xs text-ivory-200/80 leading-relaxed">
-              We host only ONE wedding per day on the Grand Marriage Lawn. Your family enjoys undivided attention, dedicated catering pavilions, and private access to all suites.
-            </p>
-            <div className="pt-2">
-              <Link
-                href="/booking"
-                className="inline-block text-xs font-semibold text-gold-400 hover:text-gold-300 underline underline-offset-4"
-              >
-                Reserve Date Online →
-              </Link>
             </div>
           </div>
         </div>
@@ -151,9 +125,7 @@ export async function Footer() {
         <div className="mt-8 pt-4 flex flex-col sm:flex-row items-center justify-between text-xs text-ivory-200/60 gap-4">
           <p>© {new Date().getFullYear()} {t("rights")}</p>
           <div className="flex items-center gap-4">
-            <span className="text-gold-500/80">Payments Secured by Razorpay & UPI</span>
-            <span>•</span>
-            <span>All Rates in INR</span>
+            <span className="text-gold-500/80">Secure Payments via UPI & Razorpay</span>
           </div>
         </div>
       </div>

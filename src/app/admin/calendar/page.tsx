@@ -3,12 +3,11 @@ import { prisma } from "@/lib/prisma";
 import { Card } from "@/ui/Card";
 import { Badge } from "@/ui/Badge";
 import { formatISTDate } from "@/lib/ist-date";
-import { ShieldCheck, Calendar, Lock } from "lucide-react";
+import { Lock, Calendar } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminCalendarPage() {
-  // Fetch upcoming 90 days of bookings
   const now = new Date();
   const future = new Date();
   future.setDate(future.getDate() + 90);
@@ -36,7 +35,7 @@ export default async function AdminCalendarPage() {
             Venue Availability Calendar
           </h1>
           <p className="text-xs text-ink-600">
-            Strict Zero-Double-Booking transaction protection active
+            Zero-Double-Booking transaction protection active
           </p>
         </div>
       </div>
@@ -47,9 +46,9 @@ export default async function AdminCalendarPage() {
           <div className="flex items-center justify-between pb-3 border-b border-gold-200">
             <div>
               <h2 className="font-heading text-lg font-bold text-ink-900">
-                The Grand Marriage Lawn
+                Marriage Lawn
               </h2>
-              <span className="text-xs text-gold-700">1 Wedding Per 24-Hours Rule</span>
+              <span className="text-xs text-gold-700">Scheduled Events</span>
             </div>
             <div className="p-2 rounded bg-gold-100 text-gold-800">
               <Lock className="w-4 h-4" />
@@ -97,9 +96,9 @@ export default async function AdminCalendarPage() {
           <div className="flex items-center justify-between pb-3 border-b border-gold-200">
             <div>
               <h2 className="font-heading text-lg font-bold text-ink-900">
-                The Emerald Party Lawn
+                Party Lawn
               </h2>
-              <span className="text-xs text-crimson-700">Sangeet, Haldi & Cocktails</span>
+              <span className="text-xs text-crimson-700">Scheduled Events</span>
             </div>
             <div className="p-2 rounded bg-crimson-100 text-crimson-800">
               <Calendar className="w-4 h-4" />

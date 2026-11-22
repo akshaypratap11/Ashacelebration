@@ -23,9 +23,9 @@ export function OfflineBookingModal({ isOpen, onClose }: OfflineBookingModalProp
   const [eventType, setEventType] = useState<any>("WEDDING");
   const [clientName, setClientName] = useState("");
   const [clientPhone, setClientPhone] = useState("");
-  const [guestCount, setGuestCount] = useState(1000);
-  const [totalRupees, setTotalRupees] = useState(180000);
-  const [advanceRupees, setAdvanceRupees] = useState(50000);
+  const [guestCount, setGuestCount] = useState(100);
+  const [totalRupees, setTotalRupees] = useState(0);
+  const [advanceRupees, setAdvanceRupees] = useState(0);
   const [notes, setNotes] = useState("");
 
   if (!isOpen) return null;
@@ -71,7 +71,7 @@ export function OfflineBookingModal({ isOpen, onClose }: OfflineBookingModalProp
               Record Offline Booking
             </h3>
             <p className="text-xs text-ink-500">
-              Staff override for cash, direct UPI, or in-person walk-ins
+              Staff override for in-person walk-ins and phone reservations
             </p>
           </div>
           <button
@@ -86,7 +86,7 @@ export function OfflineBookingModal({ isOpen, onClose }: OfflineBookingModalProp
           <div className="py-12 text-center text-forest-800">
             <CheckCircle2 className="w-12 h-12 text-forest-700 mx-auto mb-2" />
             <h4 className="font-heading text-lg font-bold">Booking Confirmed!</h4>
-            <p className="text-xs">Date locked in database. No double bookings possible.</p>
+            <p className="text-xs">Date locked in database. Zero-double-booking guarantee active.</p>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="mt-4 space-y-4">
@@ -103,14 +103,11 @@ export function OfflineBookingModal({ isOpen, onClose }: OfflineBookingModalProp
                 </label>
                 <select
                   value={venueSlug}
-                  onChange={(e) => {
-                    setVenueSlug(e.target.value);
-                    setTotalRupees(e.target.value === "marriage-lawn" ? 180000 : 75000);
-                  }}
+                  onChange={(e) => setVenueSlug(e.target.value)}
                   className="w-full h-9 px-2 text-xs rounded-sm border border-[#E9DFCE] bg-white font-medium"
                 >
-                  <option value="marriage-lawn">Grand Marriage Lawn</option>
-                  <option value="party-lawn">Emerald Party Lawn</option>
+                  <option value="marriage-lawn">Marriage Lawn</option>
+                  <option value="party-lawn">Party Lawn</option>
                 </select>
               </div>
 
@@ -170,7 +167,7 @@ export function OfflineBookingModal({ isOpen, onClose }: OfflineBookingModalProp
                   required
                   value={clientName}
                   onChange={(e) => setClientName(e.target.value)}
-                  placeholder="e.g. Anand Dixit"
+                  placeholder="Client Name"
                   className="w-full h-9 px-2 text-xs rounded-sm border border-[#E9DFCE] bg-white font-medium"
                 />
               </div>
@@ -184,7 +181,7 @@ export function OfflineBookingModal({ isOpen, onClose }: OfflineBookingModalProp
                   required
                   value={clientPhone}
                   onChange={(e) => setClientPhone(e.target.value)}
-                  placeholder="e.g. 9876543210"
+                  placeholder="10-digit mobile number"
                   className="w-full h-9 px-2 text-xs rounded-sm border border-[#E9DFCE] bg-white font-medium"
                 />
               </div>
@@ -205,24 +202,26 @@ export function OfflineBookingModal({ isOpen, onClose }: OfflineBookingModalProp
 
               <div>
                 <label className="block text-xs font-semibold text-ink-700 mb-1">
-                  Total Deal (₹)
+                  Agreed Tariff (₹)
                 </label>
                 <input
                   type="number"
                   value={totalRupees}
                   onChange={(e) => setTotalRupees(Number(e.target.value))}
+                  placeholder="0"
                   className="w-full h-9 px-2 text-xs rounded-sm border border-[#E9DFCE] bg-white font-medium"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-ink-700 mb-1">
-                  Advance Paid (₹)
+                  Advance Token (₹)
                 </label>
                 <input
                   type="number"
                   value={advanceRupees}
                   onChange={(e) => setAdvanceRupees(Number(e.target.value))}
+                  placeholder="0"
                   className="w-full h-9 px-2 text-xs rounded-sm border border-[#E9DFCE] bg-white font-medium"
                 />
               </div>
@@ -230,13 +229,13 @@ export function OfflineBookingModal({ isOpen, onClose }: OfflineBookingModalProp
 
             <div>
               <label className="block text-xs font-semibold text-ink-700 mb-1">
-                Notes / Payment Mode (Cash / Bank Ref)
+                Notes / Payment Details
               </label>
               <textarea
                 rows={2}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="e.g. Received ₹50,000 in cash token. Client requested yellow marigold theme."
+                placeholder="Payment mode or event details..."
                 className="w-full p-2 text-xs rounded-sm border border-[#E9DFCE] bg-white font-medium"
               />
             </div>

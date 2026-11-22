@@ -9,9 +9,9 @@ import { MobileStickyBottomBar } from "@/components/layout/MobileStickyBottomBar
 import "../globals.css";
 
 export const metadata: Metadata = {
-  title: "Asha Celebration | Grand Marriage Lawn, Party Lawn & Hotel",
+  title: "Asha Celebration | Marriage Lawn, Party Lawn & Hotel",
   description:
-    "The premier royal venue for grand Indian weddings, Sangeet, and family celebrations with 65,000 sq.ft. lawns and 16 boutique AC hotel rooms.",
+    "Asha Celebration — premium celebration venue featuring marriage lawn, party lawn, and on-premises hotel accommodations.",
 };
 
 export function generateStaticParams() {

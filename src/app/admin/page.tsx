@@ -98,7 +98,7 @@ export default async function AdminDashboardPage() {
             {confirmedBookings}
           </div>
           <p className="text-[11px] text-ink-500 mt-1">
-            Strict 1 wedding/day reserved
+            Reserved events
           </p>
         </Card>
 
