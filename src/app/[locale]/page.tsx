@@ -9,6 +9,7 @@ import { Moments } from "@/components/sections/Moments";
 import { Testimonials } from "@/components/sections/Testimonials";
 import { FaqSection } from "@/components/sections/FaqSection";
 import { ContactSection } from "@/components/sections/ContactSection";
+import { FinalCTA } from "@/components/sections/FinalCTA";
 import { type Locale } from "@/data/site-content";
 
 interface HomePageProps {
@@ -47,6 +48,9 @@ export default async function HomePage({ params }: HomePageProps) {
 
       {/* Visit & Contact Concierge */}
       <ContactSection />
+
+      {/* Final Call to Action */}
+      <FinalCTA locale={locale as Locale} />
     </div>
   );
 }
