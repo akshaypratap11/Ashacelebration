@@ -1,9 +1,22 @@
+@theme inline {
+  /* Pura site black-white chahiye to sirf in 3 ko badlo */
+  --color-brand: #3e0c16;        /* dark: header corner, dark card, buttons */
+  --color-brand-soft: #f4efe8;   /* soft tiles background */
+  --color-accent: #b8893b;       /* gold */
+  --radius-card: 1.25rem;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
+    /* Pura site black-white chahiye to sirf in 3 ko badlo */
+    --color-brand: #3e0c16;        /* dark: header corner, dark card, buttons */
+    --color-brand-soft: #f4efe8;   /* soft tiles background */
+    --color-accent: #b8893b;       /* gold */
+    --radius-card: 1.25rem;
     --background: 38 43% 95%;      /* #FAF5EC warm ivory */
     --foreground: 17 14% 15%;      /* #2A2320 ink */
 
@@ -36,7 +49,7 @@
   }
 
   body {
-    background-color: #FAF5EC;
+    background-color: var(--color-brand-soft, #f4efe8);
     color: #2A2320;
     font-family: var(--font-body), "DM Sans", -apple-system, sans-serif;
     font-feature-settings: "rlig" 1, "calt" 1;

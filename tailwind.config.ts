@@ -21,20 +21,30 @@ const config: Config = {
     },
     extend: {
       colors: {
-        // Royal warmth, editorial design tokens
+        // Core 3-variable theme tokens (switch full site to black-white by modifying these 3 in globals.css)
+        brand: {
+          DEFAULT: "color-mix(in srgb, var(--color-brand, #3e0c16) calc(<alpha-value> * 100%), transparent)",
+          soft: "color-mix(in srgb, var(--color-brand-soft, #f4efe8) calc(<alpha-value> * 100%), transparent)",
+        },
+        accent: {
+          DEFAULT: "color-mix(in srgb, var(--color-accent, #b8893b) calc(<alpha-value> * 100%), transparent)",
+          foreground: "color-mix(in srgb, var(--color-brand, #3e0c16) calc(<alpha-value> * 100%), transparent)",
+        },
+
+        // Royal warmth, editorial design tokens mapped to 3-variable system
         maroon: {
-          DEFAULT: "#5B1220",
-          primary: "#5B1220",
-          dark: "#3E0C16",
+          DEFAULT: "color-mix(in srgb, var(--color-brand, #3e0c16) calc(<alpha-value> * 100%), transparent)",
+          primary: "color-mix(in srgb, var(--color-brand, #3e0c16) calc(<alpha-value> * 100%), transparent)",
+          dark: "color-mix(in srgb, var(--color-brand, #3e0c16) calc(<alpha-value> * 100%), transparent)",
         },
         gold: {
-          DEFAULT: "#B8893B",
-          light: "#D9B36A",
-          pale: "#EFE0BE",
+          DEFAULT: "color-mix(in srgb, var(--color-accent, #b8893b) calc(<alpha-value> * 100%), transparent)",
+          light: "color-mix(in srgb, var(--color-accent, #b8893b) 80%, white)",
+          pale: "color-mix(in srgb, var(--color-accent, #b8893b) 25%, var(--color-brand-soft, #f4efe8))",
         },
         ivory: {
-          DEFAULT: "#FAF5EC",
-          dark: "#F0E7D6",
+          DEFAULT: "color-mix(in srgb, var(--color-brand-soft, #f4efe8) calc(<alpha-value> * 100%), transparent)",
+          dark: "color-mix(in srgb, var(--color-brand-soft, #f4efe8) 92%, var(--color-brand, #3e0c16))",
         },
         ink: {
           DEFAULT: "#2A2320",
@@ -58,10 +68,6 @@ const config: Config = {
         muted: {
           DEFAULT: "#F0E7D6",
           foreground: "#5A4F4A",
-        },
-        accent: {
-          DEFAULT: "#EFE0BE",
-          foreground: "#3E0C16",
         },
         card: {
           DEFAULT: "#FAF5EC",
@@ -104,6 +110,7 @@ const config: Config = {
         ],
       },
       borderRadius: {
+        card: "var(--radius-card, 1.25rem)",
         DEFAULT: "2px",
         none: "0px",
         sm: "1px",
