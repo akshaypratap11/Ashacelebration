@@ -6,19 +6,27 @@ interface PlaceholderImageProps {
   sublabel?: string;
   className?: string;
   aspectRatio?: string;
+  ratio?: string;
 }
 
 export function PlaceholderImage({
   label,
   sublabel = "Image to be provided",
   className,
-  aspectRatio = "aspect-[16/10]",
+  aspectRatio,
+  ratio,
 }: PlaceholderImageProps) {
+  const resolvedRatio = ratio
+    ? ratio.startsWith("aspect-")
+      ? ratio
+      : `aspect-[${ratio}]`
+    : aspectRatio || "aspect-[16/10]";
+
   return (
     <div
       className={cn(
         "relative w-full overflow-hidden rounded-sm bg-[#FAF7EE] border border-[#DEC272]/70 flex flex-col items-center justify-center p-6 text-center select-none shadow-xs group",
-        aspectRatio,
+        resolvedRatio,
         className
       )}
       role="img"

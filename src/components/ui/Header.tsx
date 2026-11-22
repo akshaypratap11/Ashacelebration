@@ -5,7 +5,6 @@ import { Link, useRouter, usePathname } from "@/i18n/routing";
 import { useLocale } from "next-intl";
 import { Menu, X, Calendar, ArrowRight } from "lucide-react";
 import { Button } from "./Button";
-import { GoldDivider } from "./GoldDivider";
 import { site, hero, worlds } from "@/data/site-content";
 
 export function Header() {
@@ -17,7 +16,7 @@ export function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  // Detect scroll to transition from transparent to solid ivory
+  // Detect scroll to transition from transparent over hero to solid ivory
   useEffect(() => {
     const handleScroll = () => {
       if (window.scrollY > 20) {
@@ -81,7 +80,7 @@ export function Header() {
         className={`fixed top-0 inset-x-0 z-40 transition-all duration-300 ${
           isScrolled
             ? "bg-ivory/95 backdrop-blur-md border-b border-gold/20 shadow-xs py-3.5"
-            : "bg-transparent border-b border-gold/10 py-5"
+            : "bg-transparent border-b border-gold/15 py-5"
         }`}
       >
         <div className="max-w-editorial mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
@@ -91,10 +90,20 @@ export function Header() {
             className="group flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
             aria-label={`${site.name} Home`}
           >
-            <span className="font-heading text-xl sm:text-2xl font-normal tracking-[0.06em] text-ink group-hover:text-maroon transition-colors">
+            <span
+              className={`font-heading text-xl sm:text-2xl font-normal tracking-[0.06em] transition-colors ${
+                isScrolled
+                  ? "text-ink group-hover:text-maroon"
+                  : "text-ivory group-hover:text-gold-light"
+              }`}
+            >
               {site.name}
             </span>
-            <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.22em] text-gold font-medium -mt-1 select-none">
+            <span
+              className={`text-[10px] sm:text-[11px] uppercase tracking-[0.22em] font-medium -mt-1 select-none ${
+                isScrolled ? "text-gold" : "text-gold-light"
+              }`}
+            >
               {locale === "hi" ? "विवाह · समारोह · आवास" : "Lawn · Banquets · Hotel"}
             </span>
           </Link>
@@ -102,13 +111,17 @@ export function Header() {
           {/* Desktop Navigation */}
           <nav
             aria-label="Main Navigation"
-            className="hidden lg:flex items-center gap-7 text-xs font-medium uppercase tracking-[0.14em] text-ink/80"
+            className="hidden lg:flex items-center gap-7 text-xs font-medium uppercase tracking-[0.14em]"
           >
             {navLinks.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className="relative py-1 text-ink/85 hover:text-maroon transition-colors hover-gold-underline"
+                className={`relative py-1 transition-colors hover-gold-underline ${
+                  isScrolled
+                    ? "text-ink/85 hover:text-maroon"
+                    : "text-ivory/90 hover:text-gold-light"
+                }`}
               >
                 {item.label}
               </Link>
@@ -119,7 +132,9 @@ export function Header() {
           <div className="hidden sm:flex items-center gap-3">
             {/* Language Switcher */}
             <div
-              className="inline-flex items-center border border-gold/40 bg-ivory-dark/70 rounded-[2px] p-0.5 text-xs font-medium"
+              className={`inline-flex items-center border border-gold/40 rounded-[2px] p-0.5 text-xs font-medium ${
+                isScrolled ? "bg-ivory-dark/70" : "bg-maroon-dark/60 text-ivory"
+              }`}
               role="group"
               aria-label="Language selection"
             >
@@ -129,8 +144,12 @@ export function Header() {
                 disabled={isPending}
                 className={`px-2.5 py-1 rounded-[2px] transition-all text-xs tracking-wider uppercase ${
                   locale === "en"
-                    ? "bg-maroon text-ivory font-semibold shadow-2xs"
-                    : "text-ink/70 hover:text-ink"
+                    ? isScrolled
+                      ? "bg-maroon text-ivory font-semibold shadow-2xs"
+                      : "bg-gold text-maroon-dark font-semibold shadow-2xs"
+                    : isScrolled
+                    ? "text-ink/70 hover:text-ink"
+                    : "text-ivory/80 hover:text-ivory"
                 }`}
                 aria-pressed={locale === "en"}
               >
@@ -142,8 +161,12 @@ export function Header() {
                 disabled={isPending}
                 className={`px-2.5 py-1 rounded-[2px] font-hindi transition-all text-xs ${
                   locale === "hi"
-                    ? "bg-maroon text-ivory font-semibold shadow-2xs"
-                    : "text-ink/70 hover:text-ink"
+                    ? isScrolled
+                      ? "bg-maroon text-ivory font-semibold shadow-2xs"
+                      : "bg-gold text-maroon-dark font-semibold shadow-2xs"
+                    : isScrolled
+                    ? "text-ink/70 hover:text-ink"
+                    : "text-ivory/80 hover:text-ivory"
                 }`}
                 aria-pressed={locale === "hi"}
               >
@@ -152,12 +175,17 @@ export function Header() {
             </div>
 
             {/* Check Dates Button */}
-            <Link href="/booking" tabIndex={-1}>
-              <Button variant="primary" size="sm" className="hidden lg:inline-flex">
-                <Calendar className="w-3.5 h-3.5 mr-1.5 text-gold-light" />
-                <span>{locale === "hi" ? "तारीख देखें" : "Check Dates"}</span>
-              </Button>
-            </Link>
+            <Button
+              href="/booking"
+              variant={isScrolled ? "primary" : "outline"}
+              size="sm"
+              className={`hidden lg:inline-flex ${
+                !isScrolled ? "!border-gold-light/60 !text-ivory hover:!bg-gold-light/20" : ""
+              }`}
+            >
+              <Calendar className="w-3.5 h-3.5 mr-1.5 text-gold-light" />
+              <span>{locale === "hi" ? "तारीख देखें" : "Check Dates"}</span>
+            </Button>
           </div>
 
           {/* Mobile Menu Trigger & Mobile Language Toggle */}
@@ -167,7 +195,9 @@ export function Header() {
               type="button"
               onClick={() => handleLanguageChange(locale === "en" ? "hi" : "en")}
               disabled={isPending}
-              className="px-2 py-1 text-xs font-semibold uppercase tracking-wider border border-gold/40 rounded-[2px] bg-ivory-dark/70 text-ink"
+              className={`px-2 py-1 text-xs font-semibold uppercase tracking-wider border border-gold/40 rounded-[2px] ${
+                isScrolled ? "bg-ivory-dark/70 text-ink" : "bg-maroon-dark/60 text-ivory"
+              }`}
               aria-label="Switch language"
             >
               {locale === "en" ? "हिन्दी" : "EN"}
@@ -177,7 +207,9 @@ export function Header() {
             <button
               type="button"
               onClick={() => setIsMobileMenuOpen(true)}
-              className="inline-flex items-center justify-center p-2 min-h-[44px] min-w-[44px] text-ink hover:text-maroon rounded-[2px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+              className={`inline-flex items-center justify-center p-2 min-h-[44px] min-w-[44px] rounded-[2px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold ${
+                isScrolled ? "text-ink hover:text-maroon" : "text-ivory hover:text-gold-light"
+              }`}
               aria-label="Open main menu"
               aria-expanded={isMobileMenuOpen}
             >
@@ -222,7 +254,7 @@ export function Header() {
 
           {/* Navigation Links - Large Editorial Serif */}
           <nav className="py-8 space-y-4 my-auto">
-            {navLinks.map((item, idx) => (
+            {navLinks.map((item) => (
               <div key={item.href} className="border-b border-gold/15 pb-3">
                 <Link
                   href={item.href}
@@ -266,16 +298,16 @@ export function Header() {
             </div>
 
             {/* Check Dates Primary Action */}
-            <Link
+            <Button
               href="/booking"
+              variant="primary"
+              size="lg"
+              className="w-full justify-center"
               onClick={() => setIsMobileMenuOpen(false)}
-              className="block w-full"
             >
-              <Button variant="primary" size="lg" className="w-full justify-center">
-                <Calendar className="w-4 h-4 mr-2 text-gold-light" />
-                <span>{locale === "hi" ? "तारीख देखें और बुक करें" : "Check Dates & Reserve"}</span>
-              </Button>
-            </Link>
+              <Calendar className="w-4 h-4 mr-2 text-gold-light" />
+              <span>{locale === "hi" ? "तारीख देखें और बुक करें" : "Check Dates & Reserve"}</span>
+            </Button>
           </div>
         </div>
       )}

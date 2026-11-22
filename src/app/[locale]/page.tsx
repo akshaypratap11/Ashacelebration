@@ -1,13 +1,13 @@
 import React from "react";
 import { setRequestLocale } from "next-intl/server";
 import { Hero } from "@/components/sections/Hero";
-import { AvailabilityChecker } from "@/components/sections/AvailabilityChecker";
 import { VenuesGrid } from "@/components/sections/VenuesGrid";
 import { PackagesSection } from "@/components/sections/PackagesSection";
 import { HotelRoomsSection } from "@/components/sections/HotelRoomsSection";
 import { GallerySection } from "@/components/sections/GallerySection";
 import { FaqSection } from "@/components/sections/FaqSection";
 import { ContactSection } from "@/components/sections/ContactSection";
+import { type Locale } from "@/data/site-content";
 
 interface HomePageProps {
   params: Promise<{ locale: string }>;
@@ -19,25 +19,22 @@ export default async function HomePage({ params }: HomePageProps) {
 
   return (
     <div className="flex flex-col">
-      {/* Hero Section */}
-      <Hero />
-
-      {/* Floating Availability Engine */}
-      <AvailabilityChecker />
+      {/* Full-viewport Hero with embedded QuickCheck */}
+      <Hero locale={locale as Locale} />
 
       {/* 3 Main Sanctuaries: Marriage Lawn, Party Lawn, Hotel */}
       <VenuesGrid />
 
-      {/* Boutique Hotel & 16 Suites */}
+      {/* Boutique Hotel & Guest Rooms (auto-hidden when empty) */}
       <HotelRoomsSection />
 
-      {/* Curated Packages */}
+      {/* Curated Packages (auto-hidden when empty) */}
       <PackagesSection />
 
       {/* Visual Splendor Gallery */}
       <GallerySection />
 
-      {/* Questions & Answers */}
+      {/* Questions & Answers (auto-hidden when empty) */}
       <FaqSection />
 
       {/* Visit & Contact Concierge */}

@@ -2,6 +2,7 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 import { ArrowRight } from "lucide-react";
+import { Link } from "@/i18n/routing";
 
 const buttonVariants = cva(
   "inline-flex items-center justify-center whitespace-nowrap text-xs uppercase tracking-[0.14em] font-medium transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 focus-visible:ring-offset-ivory disabled:pointer-events-none disabled:opacity-40 min-h-[44px] rounded-[2px] active:scale-[0.99] select-none",
@@ -27,7 +28,7 @@ const buttonVariants = cva(
           "bg-transparent text-ink hover:bg-gold-pale/40 border-0",
         // Gold accent variant
         gold:
-          "bg-gold text-ivory hover:bg-gold-light border border-gold shadow-xs font-semibold",
+          "bg-gold text-maroon-dark hover:bg-gold-light border border-gold shadow-xs font-semibold",
         // Crimson / maroon alias
         crimson:
           "bg-maroon text-ivory hover:bg-maroon-dark border border-maroon hover:border-maroon-dark shadow-xs",
@@ -53,21 +54,52 @@ const buttonVariants = cva(
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
+  href?: string;
   withArrow?: boolean;
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, withArrow, children, ...props }, ref) => {
+  ({ className, variant, size, withArrow, href, children, ...props }, ref) => {
+    const content = (
+      <>
+        <span>{children}</span>
+        {(withArrow || variant === "link") && (
+          <ArrowRight className="w-3.5 h-3.5 ml-2 transition-transform duration-300 group-hover:translate-x-1 shrink-0 text-gold" />
+        )}
+      </>
+    );
+
+    if (href) {
+      const isExternal =
+        href.startsWith("http") || href.startsWith("tel:") || href.startsWith("mailto:");
+
+      if (isExternal) {
+        return (
+          <a
+            href={href}
+            className={cn(buttonVariants({ variant, size, className }))}
+            target={href.startsWith("http") ? "_blank" : undefined}
+            rel={href.startsWith("http") ? "noopener noreferrer" : undefined}
+          >
+            {content}
+          </a>
+        );
+      }
+
+      return (
+        <Link href={href} className={cn(buttonVariants({ variant, size, className }))}>
+          {content}
+        </Link>
+      );
+    }
+
     return (
       <button
         className={cn(buttonVariants({ variant, size, className }))}
         ref={ref}
         {...props}
       >
-        <span>{children}</span>
-        {(withArrow || variant === "link") && (
-          <ArrowRight className="w-3.5 h-3.5 ml-2 transition-transform duration-300 group-hover:translate-x-1 shrink-0 text-gold" />
-        )}
+        {content}
       </button>
     );
   }
