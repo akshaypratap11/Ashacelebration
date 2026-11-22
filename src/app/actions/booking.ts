@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { parseISTDateToUTC } from "@/lib/ist-date";
 import { checkVenueAvailability, createVenueBooking, DoubleBookingConflictError } from "@/lib/booking-service";
 import { VenueBookingSchema, InquirySchema } from "@/lib/validations";
-import { SlotType, BookingStatus } from "@prisma/client";
+import { Slot, BookingStatus } from "@prisma/client";
 import { createRazorpayOrder, verifyRazorpaySignature } from "@/lib/razorpay";
 import { revalidatePath } from "next/cache";
 
@@ -24,12 +24,12 @@ export async function checkAvailabilityAction({
     const res = await checkVenueAvailability({
       venueSlug,
       eventDateString: eventDate,
-      slot: slot as SlotType,
+      slot: slot as Slot,
     });
     return {
       success: true,
       isAvailable: res.isAvailable,
-      venueName: res.venue?.nameEn,
+      venueName: res.venue?.slug,
     };
   } catch (error) {
     console.error("Availability check failed:", error);
@@ -127,7 +127,7 @@ export async function confirmPaymentAction({
 
     // Update in transaction
     const updated = await prisma.$transaction(async (tx) => {
-      const booking = await tx.venueBooking.findUnique({
+      const booking = await tx.eventBooking.findUnique({
         where: { id: bookingId },
       });
 
@@ -135,31 +135,11 @@ export async function confirmPaymentAction({
         throw new Error("Booking not found");
       }
 
-      const advancePaise = Math.round(booking.totalAmountPaise * 0.25);
-
-      // Record payment
-      await tx.payment.create({
-        data: {
-          paymentRef: `PAY-${Date.now()}`,
-          venueBookingId: booking.id,
-          amountPaise: advancePaise,
-          currency: "INR",
-          method: "RAZORPAY",
-          status: "SUCCESS",
-          razorpayOrderId,
-          razorpayPaymentId,
-          razorpaySignature,
-          notes: "Online Advance Token",
-        },
-      });
-
       // Update booking to CONFIRMED
-      return await tx.venueBooking.update({
+      return await tx.eventBooking.update({
         where: { id: booking.id },
         data: {
           status: BookingStatus.CONFIRMED,
-          advancePaidPaise: advancePaise,
-          balanceDuePaise: booking.totalAmountPaise - advancePaise,
         },
       });
     });
@@ -169,7 +149,7 @@ export async function confirmPaymentAction({
 
     return {
       success: true,
-      bookingRef: updated.bookingRef,
+      bookingRef: updated.ref,
       status: updated.status,
     };
   } catch (err) {
@@ -191,18 +171,30 @@ export async function submitInquiryAction(data: unknown) {
       };
     }
 
-    const { preferredDate, ...rest } = parsed.data;
+    const { preferredDate, name, phone, email, message, eventType, selectedVenueSlug } = parsed.data;
 
-    const inquiry = await prisma.inquiry.create({
+    let venueId: string | undefined = undefined;
+    if (selectedVenueSlug) {
+      const v = await prisma.venue.findUnique({ where: { slug: selectedVenueSlug } });
+      if (v) venueId = v.id;
+    }
+
+    const enquiry = await prisma.enquiry.create({
       data: {
-        ...rest,
-        preferredDate: preferredDate ? parseISTDateToUTC(preferredDate) : null,
+        name,
+        phone,
+        email: email || null,
+        message: message || null,
+        eventType: eventType || null,
+        eventDate: preferredDate ? parseISTDateToUTC(preferredDate) : null,
+        venueId,
+        source: "website",
       },
     });
 
     return {
       success: true,
-      inquiryId: inquiry.id,
+      inquiryId: enquiry.id,
       message: "Thank you! Our management team will connect with you.",
     };
   } catch (err) {

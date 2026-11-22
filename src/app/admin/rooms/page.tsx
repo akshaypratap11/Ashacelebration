@@ -8,9 +8,14 @@ import { BedDouble } from "lucide-react";
 export const dynamic = "force-dynamic";
 
 export default async function AdminRoomsPage() {
-  const rooms = await prisma.room.findMany({
-    orderBy: { roomNumber: "asc" },
-  });
+  const rooms: Array<{
+    id: string;
+    roomNumber: string;
+    nameEn: string;
+    floor: number;
+    maxGuests: number;
+    pricePerNightPaise: number;
+  }> = [];
 
   return (
     <div className="space-y-6">

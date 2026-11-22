@@ -1,6 +1,6 @@
 "use client";
-import { useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 import type { Locale, Venue } from "@/data/site-content";
 
 type Slot = "DAY" | "NIGHT" | "FULL_DAY";
@@ -24,11 +24,53 @@ export function AvailabilityCalendar({
     return new Date(n.getFullYear(), n.getMonth(), 1);
   });
   const [selected, setSelected] = useState<string | null>(null);
+  const [booked, setBooked] = useState<Record<string, Slot[]>>({});
+  const [loading, setLoading] = useState(false);
+  const [fetchError, setFetchError] = useState(false);
+
   const todayKey = key(new Date());
+
+  // Fetch availability from /api/availability on month change
+  useEffect(() => {
+    const controller = new AbortController();
+    const monthStr = `${cursor.getFullYear()}-${String(
+      cursor.getMonth() + 1
+    ).padStart(2, "0")}`;
+
+    setLoading(true);
+    setFetchError(false);
+
+    fetch(
+      `/api/availability?venue=${encodeURIComponent(v.slug)}&month=${monthStr}`,
+      {
+        signal: controller.signal,
+      }
+    )
+      .then((res) => {
+        if (!res.ok) throw new Error("Failed to load availability");
+        return res.json();
+      })
+      .then((data) => {
+        setBooked(data.booked || {});
+        setLoading(false);
+      })
+      .catch((err) => {
+        if (err.name === "AbortError") return;
+        setBooked({});
+        setFetchError(true);
+        setLoading(false);
+      });
+
+    return () => controller.abort();
+  }, [v.slug, cursor]);
 
   const days = useMemo(() => {
     const first = new Date(cursor.getFullYear(), cursor.getMonth(), 1);
-    const count = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 0).getDate();
+    const count = new Date(
+      cursor.getFullYear(),
+      cursor.getMonth() + 1,
+      0
+    ).getDate();
     return [
       ...Array(first.getDay()).fill(null),
       ...Array.from(
@@ -40,8 +82,9 @@ export function AvailabilityCalendar({
 
   const status = (k: string): "free" | "partial" | "booked" | "past" => {
     if (k < todayKey) return "past";
-    const s: Slot[] = v.booked[k] ?? [];
-    if (s.includes("FULL_DAY") || (s.includes("DAY") && s.includes("NIGHT"))) return "booked";
+    const s: Slot[] = booked[k] ?? [];
+    if (s.includes("FULL_DAY") || (s.includes("DAY") && s.includes("NIGHT")))
+      return "booked";
     return s.length ? "partial" : "free";
   };
 
@@ -60,13 +103,22 @@ export function AvailabilityCalendar({
   };
 
   return (
-    <div className="rounded-3xl border border-black/10 bg-white p-5 md:p-7">
+    <div
+      aria-busy={loading}
+      className="relative rounded-3xl border border-black/10 bg-white p-5 md:p-7"
+    >
       <div className="flex items-center justify-between">
-        <h3 className="font-serif text-xl font-semibold">{monthName}</h3>
+        <h3 className="font-serif text-xl font-semibold flex items-center gap-2">
+          <span>{monthName}</span>
+          {loading && (
+            <Loader2 className="h-4 w-4 animate-spin text-ink/40" aria-label="Loading availability" />
+          )}
+        </h3>
         <div className="flex gap-2">
           <button
+            type="button"
             aria-label="Previous month"
-            className="grid h-10 w-10 place-items-center rounded-full border border-black/15"
+            className="grid h-10 w-10 place-items-center rounded-full border border-black/15 transition hover:bg-brand-soft"
             onClick={() =>
               setCursor(new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1))
             }
@@ -74,8 +126,9 @@ export function AvailabilityCalendar({
             <ChevronLeft className="h-4 w-4" />
           </button>
           <button
+            type="button"
             aria-label="Next month"
-            className="grid h-10 w-10 place-items-center rounded-full border border-black/15"
+            className="grid h-10 w-10 place-items-center rounded-full border border-black/15 transition hover:bg-brand-soft"
             onClick={() =>
               setCursor(new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1))
             }
@@ -98,6 +151,7 @@ export function AvailabilityCalendar({
             disabled = s === "booked" || s === "past";
           return (
             <button
+              type="button"
               key={k}
               disabled={disabled}
               aria-pressed={selected === k}
@@ -115,20 +169,30 @@ export function AvailabilityCalendar({
         })}
       </div>
 
-      <ul className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-ink/70">
-        <li className="flex items-center gap-2">
-          <i className="h-3 w-3 rounded bg-white ring-1 ring-black/20" />
-          {hi ? "उपलब्ध" : "Available"}
-        </li>
-        <li className="flex items-center gap-2">
-          <i className="h-3 w-3 rounded bg-accent/30" />
-          {hi ? "एक स्लॉट बुक" : "One slot booked"}
-        </li>
-        <li className="flex items-center gap-2">
-          <i className="h-3 w-3 rounded bg-brand/15" />
-          {hi ? "बुक" : "Booked"}
-        </li>
-      </ul>
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-xs text-ink/70">
+        <ul className="flex flex-wrap gap-x-5 gap-y-2">
+          <li className="flex items-center gap-2">
+            <i className="h-3 w-3 rounded bg-white ring-1 ring-black/20" />
+            {hi ? "उपलब्ध" : "Available"}
+          </li>
+          <li className="flex items-center gap-2">
+            <i className="h-3 w-3 rounded bg-accent/30" />
+            {hi ? "एक स्लॉट बुक" : "One slot booked"}
+          </li>
+          <li className="flex items-center gap-2">
+            <i className="h-3 w-3 rounded bg-brand/15" />
+            {hi ? "बुक" : "Booked"}
+          </li>
+        </ul>
+
+        {fetchError && (
+          <span className="text-xs text-amber-700 font-medium">
+            {hi
+              ? "उपलब्धता लोड नहीं हो सकी।"
+              : "Could not load availability."}
+          </span>
+        )}
+      </div>
     </div>
   );
 }

@@ -24,9 +24,9 @@ export default async function BookingConfirmationPage({
   const hasWhatsapp = !isPlaceholder(site.whatsapp);
 
   const booking = ref
-    ? await prisma.venueBooking.findUnique({
-        where: { bookingRef: ref },
-        include: { venue: true, payments: true },
+    ? await prisma.eventBooking.findUnique({
+        where: { ref },
+        include: { venue: true },
       })
     : null;
 
@@ -53,21 +53,21 @@ export default async function BookingConfirmationPage({
             <div className="flex items-center justify-between pb-3 border-b border-dashed border-gold/25">
               <span className="text-ink/60">Booking Reference:</span>
               <span className="font-mono font-medium text-base text-maroon">
-                {booking?.bookingRef || ref || "TBD"}
+                {booking?.ref || ref || "TBD"}
               </span>
             </div>
 
             <div className="flex items-center justify-between">
               <span className="text-ink/60">Sanctuary Space:</span>
               <span className="font-medium text-ink">
-                {booking?.venue.nameEn || "Venue Space"}
+                {booking?.venue.slug || "Venue Space"}
               </span>
             </div>
 
             <div className="flex items-center justify-between">
               <span className="text-ink/60">Event Date (IST):</span>
               <span className="font-medium text-ink">
-                {booking ? formatISTDate(booking.eventDate, "long") : "Selected Date"}
+                {booking ? formatISTDate(booking.date, "long") : "Selected Date"}
               </span>
             </div>
 
@@ -81,35 +81,27 @@ export default async function BookingConfirmationPage({
             <div className="flex items-center justify-between">
               <span className="text-ink/60">Primary Contact:</span>
               <span className="font-medium text-ink">
-                {booking?.clientName || "Client"}
+                {booking?.customerName || "Client"}
               </span>
             </div>
 
-            {booking && booking.totalAmountPaise > 0 && (
+            {booking && booking.totalAmount && booking.totalAmount > 0 ? (
               <div className="p-4 rounded-[2px] bg-ivory border border-gold/30 space-y-2 mt-4">
                 <div className="flex items-center justify-between text-ink/80">
                   <span>Total Venue Deal:</span>
                   <span className="font-medium">
-                    {formatMoneyPaise(booking.totalAmountPaise)}
+                    ₹{booking.totalAmount.toLocaleString("en-IN")}
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-forest font-medium">
-                  <span>Advance Token Confirmed:</span>
-                  <span>{formatMoneyPaise(booking.advancePaidPaise)}</span>
-                </div>
-                <div className="flex items-center justify-between text-ink/60 text-xs pt-2 border-t border-gold/20">
-                  <span>Remaining Balance Due:</span>
-                  <span>{formatMoneyPaise(booking.balanceDuePaise)}</span>
-                </div>
               </div>
-            )}
+            ) : null}
           </div>
 
           {/* Action CTAs */}
           <div className="pt-6 border-t border-gold/20 flex flex-col sm:flex-row gap-3">
             {hasWhatsapp && (
               <a
-                href={`https://wa.me/${site.whatsapp.replace(/[^0-9]/g, "")}?text=Namaste%20Asha%20Celebration,%20my%20booking%20reference%20is%20${booking?.bookingRef || ref}.`}
+                href={`https://wa.me/${site.whatsapp.replace(/[^0-9]/g, "")}?text=Namaste%20Asha%20Celebration,%20my%20booking%20reference%20is%20${booking?.ref || ref}.`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex-1"

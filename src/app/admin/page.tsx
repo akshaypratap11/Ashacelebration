@@ -22,23 +22,18 @@ export default async function AdminDashboardPage() {
     confirmedBookings,
     pendingBookings,
     recentBookings,
-    payments,
   ] = await Promise.all([
-    prisma.venueBooking.count(),
-    prisma.venueBooking.count({ where: { status: "CONFIRMED" } }),
-    prisma.venueBooking.count({ where: { status: "PENDING" } }),
-    prisma.venueBooking.findMany({
+    prisma.eventBooking.count(),
+    prisma.eventBooking.count({ where: { status: "CONFIRMED" } }),
+    prisma.eventBooking.count({ where: { status: "HOLD" } }),
+    prisma.eventBooking.findMany({
       take: 8,
       orderBy: { createdAt: "desc" },
       include: { venue: true },
     }),
-    prisma.payment.findMany({
-      where: { status: "SUCCESS" },
-      select: { amountPaise: true },
-    }),
   ]);
 
-  const totalRevenuePaise = payments.reduce((acc, p) => acc + p.amountPaise, 0);
+  const totalRevenuePaise = 0;
 
   return (
     <div className="space-y-8">
@@ -176,39 +171,39 @@ export default async function AdminDashboardPage() {
               {recentBookings.map((b) => (
                 <tr key={b.id} className="hover:bg-ivory-50/50 transition-colors">
                   <td className="p-4 font-mono font-bold text-crimson-700">
-                    {b.bookingRef}
+                    {b.ref}
                   </td>
                   <td className="p-4">
                     <div className="font-semibold text-ink-900">
-                      {b.venue.nameEn}
+                      {b.venue.slug}
                     </div>
                     <div className="text-[11px] text-ink-500">
                       {b.slot} • {b.eventType}
                     </div>
                   </td>
                   <td className="p-4 font-medium text-ink-900">
-                    {formatISTDate(b.eventDate, "short")}
+                    {formatISTDate(b.date, "short")}
                   </td>
                   <td className="p-4">
                     <div className="font-semibold text-ink-900">
-                      {b.clientName}
+                      {b.customerName}
                     </div>
                     <div className="text-[11px] text-ink-500">
-                      {b.clientPhone}
+                      {b.customerPhone}
                     </div>
                   </td>
                   <td className="p-4 font-semibold text-ink-900">
-                    {formatMoneyPaise(b.totalAmountPaise)}
+                    ₹{b.totalAmount ? b.totalAmount.toLocaleString("en-IN") : "TBD"}
                   </td>
                   <td className="p-4 font-semibold text-forest-700">
-                    {formatMoneyPaise(b.advancePaidPaise)}
+                    -
                   </td>
                   <td className="p-4">
                     <span
                       className={`inline-block px-2.5 py-1 rounded text-[10px] font-bold uppercase tracking-wider ${
                         b.status === "CONFIRMED"
                           ? "bg-forest-100 text-forest-800 border border-forest-300"
-                          : b.status === "PENDING"
+                          : b.status === "HOLD"
                           ? "bg-gold-100 text-gold-900 border border-gold-300"
                           : "bg-crimson-100 text-crimson-800"
                       }`}

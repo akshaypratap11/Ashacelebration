@@ -2,16 +2,16 @@ import React from "react";
 import { prisma } from "@/lib/prisma";
 import { Card } from "@/ui/Card";
 import { Badge } from "@/ui/Badge";
-import { formatMoneyPaise, formatISTDate } from "@/lib/ist-date";
+import { formatISTDate } from "@/lib/ist-date";
 import { updateBookingStatusAction } from "@/app/actions/admin";
-import { revalidatePath } from "next/cache";
+import { BookingStatus } from "@prisma/client";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminBookingsPage() {
-  const bookings = await prisma.venueBooking.findMany({
-    orderBy: { eventDate: "asc" },
-    include: { venue: true, payments: true },
+  const bookings = await prisma.eventBooking.findMany({
+    orderBy: { date: "asc" },
+    include: { venue: true },
   });
 
   return (
@@ -39,7 +39,7 @@ export default async function AdminBookingsPage() {
                 <th className="p-4">Venue & Slot</th>
                 <th className="p-4">Event Date (IST)</th>
                 <th className="p-4">Client Details</th>
-                <th className="p-4">Financials (Paise)</th>
+                <th className="p-4">Financials</th>
                 <th className="p-4">Status</th>
                 <th className="p-4 text-right">Quick Actions</th>
               </tr>
@@ -48,41 +48,35 @@ export default async function AdminBookingsPage() {
               {bookings.map((b) => (
                 <tr key={b.id} className="hover:bg-ivory-50/50 transition-colors">
                   <td className="p-4 font-mono font-bold text-crimson-700">
-                    {b.bookingRef}
-                    {b.isOffline && (
+                    {b.ref}
+                    {b.source !== "website" && (
                       <span className="block text-[9px] uppercase font-bold text-gold-700">
-                        Offline Walk-in
+                        {b.source}
                       </span>
                     )}
                   </td>
                   <td className="p-4">
                     <div className="font-semibold text-ink-900">
-                      {b.venue.nameEn}
+                      {b.venue.slug}
                     </div>
                     <div className="text-[11px] text-ink-500">
-                      {b.slot} • {b.eventType} ({b.guestCount} Guests)
+                      {b.slot} • {b.eventType} ({b.guests || 0} Guests)
                     </div>
                   </td>
                   <td className="p-4 font-medium text-ink-900">
-                    {formatISTDate(b.eventDate, "long")}
+                    {formatISTDate(b.date, "long")}
                   </td>
                   <td className="p-4">
                     <div className="font-semibold text-ink-900">
-                      {b.clientName}
+                      {b.customerName}
                     </div>
                     <div className="text-[11px] text-ink-500">
-                      {b.clientPhone} • {b.clientCity || "N/A"}
+                      {b.customerPhone} {b.customerEmail ? `• ${b.customerEmail}` : ""}
                     </div>
                   </td>
                   <td className="p-4 space-y-0.5">
                     <div className="text-ink-900 font-semibold">
-                      Total: {formatMoneyPaise(b.totalAmountPaise)}
-                    </div>
-                    <div className="text-forest-700 font-medium">
-                      Adv: {formatMoneyPaise(b.advancePaidPaise)}
-                    </div>
-                    <div className="text-ink-500 text-[10px]">
-                      Due: {formatMoneyPaise(b.balanceDuePaise)}
+                      Total: ₹{b.totalAmount ? b.totalAmount.toLocaleString("en-IN") : "TBD"}
                     </div>
                   </td>
                   <td className="p-4">
@@ -90,7 +84,7 @@ export default async function AdminBookingsPage() {
                       className={`inline-block px-2.5 py-1 rounded text-[10px] font-bold uppercase tracking-wider ${
                         b.status === "CONFIRMED"
                           ? "bg-forest-100 text-forest-800 border border-forest-300"
-                          : b.status === "PENDING"
+                          : b.status === "HOLD"
                           ? "bg-gold-100 text-gold-900 border border-gold-300"
                           : "bg-crimson-100 text-crimson-800"
                       }`}
@@ -100,14 +94,13 @@ export default async function AdminBookingsPage() {
                   </td>
                   <td className="p-4 text-right">
                     <div className="inline-flex items-center gap-1.5">
-                      {b.status === "PENDING" && (
+                      {b.status === "HOLD" && (
                         <form
                           action={async () => {
                             "use server";
                             await updateBookingStatusAction(
                               b.id,
-                              "CONFIRMED",
-                              Math.round(b.totalAmountPaise * 0.25)
+                              BookingStatus.CONFIRMED
                             );
                           }}
                         >
@@ -124,7 +117,7 @@ export default async function AdminBookingsPage() {
                         <form
                           action={async () => {
                             "use server";
-                            await updateBookingStatusAction(b.id, "CANCELLED");
+                            await updateBookingStatusAction(b.id, BookingStatus.CANCELLED);
                           }}
                         >
                           <button

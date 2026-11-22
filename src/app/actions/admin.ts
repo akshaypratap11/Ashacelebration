@@ -2,7 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
-import { BookingStatus, SlotType, EventType } from "@prisma/client";
+import { BookingStatus, Slot } from "@prisma/client";
 import { parseISTDateToUTC } from "@/lib/ist-date";
 import { revalidatePath } from "next/cache";
 
@@ -12,23 +12,19 @@ export async function getAdminDashboardStats() {
     throw new Error("Unauthorized");
   }
 
-  const [totalBookings, confirmedBookings, pendingBookings, recentBookings, payments] =
+  const [totalBookings, confirmedBookings, pendingBookings, recentBookings] =
     await Promise.all([
-      prisma.venueBooking.count(),
-      prisma.venueBooking.count({ where: { status: BookingStatus.CONFIRMED } }),
-      prisma.venueBooking.count({ where: { status: BookingStatus.PENDING } }),
-      prisma.venueBooking.findMany({
+      prisma.eventBooking.count(),
+      prisma.eventBooking.count({ where: { status: BookingStatus.CONFIRMED } }),
+      prisma.eventBooking.count({ where: { status: BookingStatus.HOLD } }),
+      prisma.eventBooking.findMany({
         take: 10,
         orderBy: { createdAt: "desc" },
         include: { venue: true },
       }),
-      prisma.payment.findMany({
-        where: { status: "SUCCESS" },
-        select: { amountPaise: true },
-      }),
     ]);
 
-  const totalRevenuePaise = payments.reduce((acc, p) => acc + p.amountPaise, 0);
+  const totalRevenuePaise = 0;
 
   return {
     totalBookings,
@@ -41,27 +37,21 @@ export async function getAdminDashboardStats() {
 
 export async function updateBookingStatusAction(
   bookingId: string,
-  status: BookingStatus,
-  advancePaidPaise?: number
+  status: BookingStatus
 ) {
   const session = await auth();
   if (!session?.user) throw new Error("Unauthorized");
 
-  const booking = await prisma.venueBooking.findUnique({
+  const booking = await prisma.eventBooking.findUnique({
     where: { id: bookingId },
   });
 
   if (!booking) throw new Error("Booking not found");
 
-  const newAdvance = advancePaidPaise ?? booking.advancePaidPaise;
-  const newBalance = booking.totalAmountPaise - newAdvance;
-
-  const updated = await prisma.venueBooking.update({
+  const updated = await prisma.eventBooking.update({
     where: { id: bookingId },
     data: {
       status,
-      advancePaidPaise: newAdvance,
-      balanceDuePaise: newBalance,
     },
   });
 
@@ -70,9 +60,9 @@ export async function updateBookingStatusAction(
     data: {
       userId: session.user.id,
       action: "UPDATE_STATUS",
-      entity: "VenueBooking",
+      entity: "EventBooking",
       entityId: bookingId,
-      metadata: { status, advancePaidPaise: newAdvance },
+      meta: { status },
     },
   });
 
@@ -84,17 +74,24 @@ export async function updateBookingStatusAction(
 export async function createOfflineBookingAction(formData: {
   venueSlug: string;
   eventDate: string;
-  slot: SlotType;
-  eventType: EventType;
+  slot: Slot | "MORNING" | "EVENING" | "FULL_DAY" | "DAY" | "NIGHT";
+  eventType: string;
   clientName: string;
   clientPhone: string;
   guestCount: number;
-  totalAmountPaise: number;
-  advancePaidPaise: number;
+  totalAmountPaise?: number;
+  advancePaidPaise?: number;
   notes?: string;
 }) {
   const session = await auth();
   if (!session?.user) throw new Error("Unauthorized");
+
+  const slot: Slot =
+    formData.slot === "MORNING"
+      ? Slot.DAY
+      : formData.slot === "EVENING"
+      ? Slot.NIGHT
+      : (formData.slot as Slot);
 
   const targetDateUTC = parseISTDateToUTC(formData.eventDate);
 
@@ -106,60 +103,43 @@ export async function createOfflineBookingAction(formData: {
 
     if (!venue) throw new Error("Venue not found");
 
-    let conflictingSlots: SlotType[] = [formData.slot];
-    if (formData.slot === SlotType.FULL_DAY) {
-      conflictingSlots = [SlotType.FULL_DAY, SlotType.MORNING, SlotType.EVENING];
+    let conflictingSlots: Slot[] = [slot];
+    if (slot === Slot.FULL_DAY) {
+      conflictingSlots = [Slot.FULL_DAY, Slot.DAY, Slot.NIGHT];
     } else {
-      conflictingSlots = [formData.slot, SlotType.FULL_DAY];
+      conflictingSlots = [slot, Slot.FULL_DAY];
     }
 
-    const conflict = await tx.venueBooking.findFirst({
+    const conflict = await tx.eventBooking.findFirst({
       where: {
         venueId: venue.id,
-        eventDate: targetDateUTC,
+        date: targetDateUTC,
         slot: { in: conflictingSlots },
-        status: { in: [BookingStatus.CONFIRMED, BookingStatus.PENDING] },
+        status: { in: [BookingStatus.CONFIRMED, BookingStatus.HOLD] },
       },
     });
 
     if (conflict) {
-      throw new Error(`Conflict! Venue is already booked on ${formData.eventDate} for slot ${formData.slot}`);
+      throw new Error(`Conflict! Venue is already booked on ${formData.eventDate} for slot ${slot}`);
     }
 
     const randomRef = `OFFLINE-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
 
-    const booking = await tx.venueBooking.create({
+    const booking = await tx.eventBooking.create({
       data: {
-        bookingRef: randomRef,
+        ref: randomRef,
         venueId: venue.id,
-        eventDate: targetDateUTC,
-        slot: formData.slot,
+        date: targetDateUTC,
+        slot,
         eventType: formData.eventType,
-        clientName: formData.clientName,
-        clientPhone: formData.clientPhone,
-        guestCount: formData.guestCount,
-        baseAmountPaise: formData.totalAmountPaise,
-        totalAmountPaise: formData.totalAmountPaise,
-        advancePaidPaise: formData.advancePaidPaise,
-        balanceDuePaise: formData.totalAmountPaise - formData.advancePaidPaise,
+        customerName: formData.clientName,
+        customerPhone: formData.clientPhone,
+        guests: formData.guestCount,
         status: BookingStatus.CONFIRMED,
-        isOffline: true,
         notes: formData.notes || "Offline staff reservation",
+        source: "offline",
       },
     });
-
-    if (formData.advancePaidPaise > 0) {
-      await tx.payment.create({
-        data: {
-          paymentRef: `CASH-${Date.now()}`,
-          venueBookingId: booking.id,
-          amountPaise: formData.advancePaidPaise,
-          method: "CASH",
-          status: "SUCCESS",
-          notes: "Offline Cash / Bank Deposit Received",
-        },
-      });
-    }
 
     return booking;
   });

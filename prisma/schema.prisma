@@ -8,246 +8,124 @@ datasource db {
 }
 
 enum Role {
-  SUPER_ADMIN
-  ADMIN
-  STAFF
+  OWNER
+  MANAGER
+  SALES
+  FRONT_DESK
+  ACCOUNTANT
 }
 
-enum SlotType {
-  MORNING
-  EVENING
+enum VenueType {
+  MARRIAGE_LAWN
+  PARTY_LAWN
+}
+
+enum Slot {
+  DAY
+  NIGHT
   FULL_DAY
 }
 
 enum BookingStatus {
-  PENDING
+  HOLD
   CONFIRMED
   CANCELLED
+  EXPIRED
   COMPLETED
 }
 
-enum PaymentStatus {
-  INITIATED
-  SUCCESS
-  FAILED
-  REFUNDED
-}
-
-enum PaymentMethod {
-  RAZORPAY
-  UPI_DIRECT
-  CASH
-  BANK_TRANSFER
-}
-
-enum RoomCategory {
-  DELUXE_AC
-  EXECUTIVE_SUITE
-  BRIDAL_SUITE
-  FAMILY_ROOM
-}
-
-enum EventType {
-  WEDDING
-  RECEPTION
-  SANGEET_MEHENDI
-  RING_CEREMONY
-  BIRTHDAY_PARTY
-  ANNIVERSARY
-  CORPORATE_EVENT
-  OTHER
+enum LeadStatus {
+  NEW
+  CALLED
+  VISITED
+  QUOTED
+  CONFIRMED
+  LOST
 }
 
 model User {
-  id            String    @id @default(cuid())
-  name          String
-  email         String    @unique
-  passwordHash  String
-  role          Role      @default(ADMIN)
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-
-  auditLogs     AuditLog[]
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      Role     @default(SALES)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
 }
 
 model Venue {
-  id              String         @id @default(cuid())
-  slug            String         @unique // "marriage-lawn", "party-lawn"
-  nameEn          String
-  nameHi          String
-  tagEn           String
-  tagHi           String
-  capacityMin     Int
-  capacityMax     Int
-  sqFt            Int
-  basePricePaise  Int            // Stored in paise (e.g. 15000000 = Rs 1,50,000)
-  descriptionEn   String         @db.Text
-  descriptionHi   String         @db.Text
-  featuresEn      String[]
-  featuresHi      String[]
-  images          String[]
-  isActive        Boolean        @default(true)
-  createdAt       DateTime       @default(now())
-  updatedAt       DateTime       @updatedAt
-
-  bookings        VenueBooking[]
+  id        String         @id @default(cuid())
+  slug      String         @unique
+  type      VenueType
+  active    Boolean        @default(true)
+  bookings  EventBooking[]
+  blocks    BlockedDate[]
+  enquiries Enquiry[]
 }
 
-model VenueBooking {
-  id                 String         @id @default(cuid())
-  bookingRef         String         @unique // e.g. "ASHA-2026-8812"
-  venueId            String
-  venue              Venue          @relation(fields: [venueId], references: [id])
-  
-  // Stored in UTC (normalized to start of day in IST)
-  eventDate          DateTime
-  slot               SlotType       @default(FULL_DAY)
-  eventType          EventType      @default(WEDDING)
-  
-  // Client details
-  clientName         String
-  clientPhone        String
-  clientEmail        String?
-  clientCity         String?
-  guestCount         Int
-  
-  // Financials in paise (integers)
-  baseAmountPaise    Int
-  decorAmountPaise   Int            @default(0)
-  cateringAmountPaise Int           @default(0)
-  roomsAmountPaise   Int            @default(0)
-  taxAmountPaise     Int            @default(0)
-  totalAmountPaise   Int
-  advancePaidPaise   Int            @default(0)
-  balanceDuePaise    Int
-  
-  status             BookingStatus  @default(PENDING)
-  isOffline          Boolean        @default(false)
-  notes              String?        @db.Text
-  
-  createdAt          DateTime       @default(now())
-  updatedAt          DateTime       @updatedAt
+model EventBooking {
+  id            String        @id @default(cuid())
+  ref           String        @unique
+  venueId       String
+  venue         Venue         @relation(fields: [venueId], references: [id])
+  date          DateTime      @db.Date
+  slot          Slot
+  eventType     String
+  guests        Int?
+  customerName  String
+  customerPhone String
+  customerEmail String?
+  status        BookingStatus @default(HOLD)
+  holdExpiresAt DateTime?
+  totalAmount   Int?
+  notes         String?
+  source        String        @default("website")
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
 
-  payments           Payment[]
-  roomBookings       RoomBooking[]
-
-  @@index([venueId, eventDate])
-  @@index([eventDate, status])
+  @@index([venueId, date, slot])
+  @@index([status, holdExpiresAt])
 }
 
-model Room {
-  id                 String         @id @default(cuid())
-  roomNumber         String         @unique // "101", "102", "Suite A"
-  category           RoomCategory   @default(DELUXE_AC)
-  nameEn             String
-  nameHi             String
-  floor              Int            @default(1)
-  maxGuests          Int            @default(3)
-  pricePerNightPaise Int            // in paise integer
-  amenitiesEn        String[]
-  amenitiesHi        String[]
-  images             String[]
-  isActive           Boolean        @default(true)
-  createdAt          DateTime       @default(now())
-  updatedAt          DateTime       @updatedAt
+model BlockedDate {
+  id        String   @id @default(cuid())
+  venueId   String
+  venue     Venue    @relation(fields: [venueId], references: [id])
+  date      DateTime @db.Date
+  slot      Slot     @default(FULL_DAY)
+  reason    String?
+  createdAt DateTime @default(now())
 
-  roomBookings       RoomBooking[]
+  @@unique([venueId, date, slot])
 }
 
-model RoomBooking {
-  id                 String         @id @default(cuid())
-  bookingRef         String         @unique // e.g. "RM-2026-4401"
-  roomId             String
-  room               Room           @relation(fields: [roomId], references: [id])
-  
-  // Stored in UTC
-  checkInDate        DateTime
-  checkOutDate       DateTime
-  
-  clientName         String
-  clientPhone        String
-  clientEmail        String?
-  guestCount         Int            @default(2)
-  
-  // Financials in paise
-  pricePerNightPaise Int
-  totalNights        Int
-  totalAmountPaise   Int
-  advancePaidPaise   Int            @default(0)
-  balanceDuePaise    Int
-  
-  status             BookingStatus  @default(PENDING)
-  isOffline          Boolean        @default(false)
-  notes              String?        @db.Text
-  
-  // Optional link if booked as part of venue wedding package
-  venueBookingId     String?
-  venueBooking       VenueBooking?  @relation(fields: [venueBookingId], references: [id], onDelete: SetNull)
+model Enquiry {
+  id          String     @id @default(cuid())
+  name        String
+  phone       String
+  email       String?
+  venueId     String?
+  venue       Venue?     @relation(fields: [venueId], references: [id])
+  eventType   String?
+  eventDate   DateTime?  @db.Date
+  guests      Int?
+  message     String?
+  source      String     @default("website")
+  status      LeadStatus @default(NEW)
+  assignedTo  String?
+  followUpAt  DateTime?
+  createdAt   DateTime   @default(now())
 
-  createdAt          DateTime       @default(now())
-  updatedAt          DateTime       @updatedAt
-
-  payments           Payment[]
-
-  @@index([roomId, checkInDate, checkOutDate])
-  @@index([status])
-}
-
-model Payment {
-  id                 String         @id @default(cuid())
-  paymentRef         String         @unique // e.g. "PAY-2026-901"
-  
-  venueBookingId     String?
-  venueBooking       VenueBooking?  @relation(fields: [venueBookingId], references: [id], onDelete: SetNull)
-  
-  roomBookingId      String?
-  roomBooking        RoomBooking?   @relation(fields: [roomBookingId], references: [id], onDelete: SetNull)
-  
-  amountPaise        Int            // in paise
-  currency           String         @default("INR")
-  method             PaymentMethod  @default(RAZORPAY)
-  status             PaymentStatus  @default(INITIATED)
-  
-  // Gateway transaction tracking
-  razorpayOrderId    String?
-  razorpayPaymentId  String?
-  razorpaySignature  String?
-  
-  receiptNumber      String?
-  notes              String?
-  createdAt          DateTime       @default(now())
-  updatedAt          DateTime       @updatedAt
-
-  @@index([razorpayOrderId])
-  @@index([venueBookingId])
-  @@index([roomBookingId])
-}
-
-model Inquiry {
-  id                 String         @id @default(cuid())
-  name               String
-  phone              String
-  email              String?
-  eventType          EventType      @default(WEDDING)
-  preferredDate      DateTime?
-  estimatedGuests    Int?
-  selectedVenueSlug  String?
-  message            String?        @db.Text
-  isContacted        Boolean        @default(false)
-  notes              String?        @db.Text
-  createdAt          DateTime       @default(now())
-  updatedAt          DateTime       @updatedAt
+  @@index([status, createdAt])
+  @@index([phone])
 }
 
 model AuditLog {
-  id                 String         @id @default(cuid())
-  userId             String?
-  user               User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
-  action             String         // "CREATE_BOOKING", "CANCEL_BOOKING", "UPDATE_PRICE", etc.
-  entity             String         // "VenueBooking", "RoomBooking", "Payment"
-  entityId           String
-  metadata           Json?
-  createdAt          DateTime       @default(now())
-
-  @@index([entity, entityId])
+  id        String   @id @default(cuid())
+  userId    String?
+  action    String
+  entity    String
+  entityId  String
+  meta      Json?
+  createdAt DateTime @default(now())
 }

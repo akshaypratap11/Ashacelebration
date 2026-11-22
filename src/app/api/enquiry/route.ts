@@ -1,35 +1,44 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-
-// Basic in-memory rate limiter (ready for Redis/KV in production)
-const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
-const RATE_LIMIT_WINDOW_MS = 60 * 1000; // 1 minute
-const MAX_REQUESTS_PER_WINDOW = 5;
-
-function isRateLimited(ip: string): boolean {
-  const now = Date.now();
-  const entry = rateLimitMap.get(ip);
-  if (!entry || now > entry.resetAt) {
-    rateLimitMap.set(ip, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
-    return false;
-  }
-  if (entry.count >= MAX_REQUESTS_PER_WINDOW) {
-    return true;
-  }
-  entry.count += 1;
-  return false;
-}
+import { db } from "@/lib/db";
+import { limited } from "@/lib/rate-limit";
+import { parseDay } from "@/lib/dates";
 
 const enquirySchema = z.object({
-  name: z.string().trim().min(2, "Name must be at least 2 characters"),
+  name: z
+    .string()
+    .trim()
+    .min(2, "Name must be at least 2 characters")
+    .max(80, "Name cannot exceed 80 characters"),
   phone: z
     .string()
     .trim()
     .regex(/^[6-9]\d{9}$/, "Must be a valid 10-digit Indian mobile number"),
-  eventDate: z.string().optional(),
-  guests: z.coerce.number().min(10, "Minimum 10 guests required").optional(),
-  eventType: z.string().optional(),
+  email: z
+    .string()
+    .trim()
+    .email("Invalid email address")
+    .optional()
+    .or(z.literal("")),
   venue: z.string().min(1, "Venue is required"),
+  eventType: z.string().trim().max(100).optional().or(z.literal("")),
+  eventDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Invalid date format. Expected YYYY-MM-DD.")
+    .optional()
+    .or(z.literal("")),
+  guests: z.coerce
+    .number()
+    .int()
+    .min(1, "Minimum 1 guest")
+    .max(10000, "Maximum 10,000 guests")
+    .optional(),
+  message: z
+    .string()
+    .trim()
+    .max(1000, "Message cannot exceed 1000 characters")
+    .optional()
+    .or(z.literal("")),
   website: z.string().max(0, "Honeypot triggered").optional().or(z.literal("")),
 });
 
@@ -37,45 +46,58 @@ export async function POST(req: Request) {
   try {
     const ip =
       req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "127.0.0.1";
-    if (isRateLimited(ip)) {
+
+    // Rate limit: 5 requests per minute per IP
+    if (limited(ip, 5, 60000)) {
       return NextResponse.json(
-        { ok: false, error: "Too many requests. Please try again later." },
+        { ok: false, error: "Too many requests. Please wait a minute and try again." },
         { status: 429 }
       );
     }
 
     const body = await req.json();
 
-    // Check honeypot
+    // Honeypot check: silently succeed if bot filled the hidden input
     if (body.website) {
-      // Silently discard spam bots
-      return NextResponse.json({ ok: true });
+      return NextResponse.json({ ok: true, id: "bot-discarded" });
     }
 
     const result = enquirySchema.safeParse(body);
     if (!result.success) {
       return NextResponse.json(
         { ok: false, errors: result.error.flatten().fieldErrors },
-        { status: 400 }
+        { status: 422 }
       );
     }
 
     const data = result.data;
-    console.log("[Enquiry Submission Received]:", {
-      name: data.name,
-      phone: data.phone,
-      venue: data.venue,
-      eventDate: data.eventDate || "Not specified",
-      guests: data.guests || "Not specified",
-      eventType: data.eventType || "Not specified",
-      timestamp: new Date().toISOString(),
+
+    // Lookup venue if slug provided
+    const venue = await db.venue.findFirst({
+      where: { slug: data.venue },
     });
 
-    // TODO: persist to DB in Step 7
+    // Save to database
+    const enquiry = await db.enquiry.create({
+      data: {
+        name: data.name,
+        phone: data.phone,
+        email: data.email || null,
+        venueId: venue?.id || null,
+        eventType: data.eventType || null,
+        eventDate: data.eventDate ? parseDay(data.eventDate) : null,
+        guests: data.guests || null,
+        message: data.message || null,
+        source: "website",
+        status: "NEW",
+      },
+    });
 
-    return NextResponse.json({ ok: true });
+    // TODO: admin WhatsApp/email alert in Step 10
+
+    return NextResponse.json({ ok: true, id: enquiry.id }, { status: 200 });
   } catch (err) {
-    console.error("[Enquiry Handler Error]:", err);
+    console.error("[Enquiry API Error]:", err);
     return NextResponse.json(
       { ok: false, error: "Internal server error" },
       { status: 500 }

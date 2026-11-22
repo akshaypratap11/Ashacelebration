@@ -12,16 +12,16 @@ export default async function AdminCalendarPage() {
   const future = new Date();
   future.setDate(future.getDate() + 90);
 
-  const bookings = await prisma.venueBooking.findMany({
+  const bookings = await prisma.eventBooking.findMany({
     where: {
-      eventDate: {
+      date: {
         gte: new Date(now.toISOString().slice(0, 10)),
         lte: future,
       },
-      status: { in: ["CONFIRMED", "PENDING"] },
+      status: { in: ["CONFIRMED", "HOLD"] },
     },
     include: { venue: true },
-    orderBy: { eventDate: "asc" },
+    orderBy: { date: "asc" },
   });
 
   return (
@@ -65,10 +65,10 @@ export default async function AdminCalendarPage() {
                 >
                   <div>
                     <div className="font-bold text-ink-900">
-                      {formatISTDate(b.eventDate, "long")}
+                      {formatISTDate(b.date, "long")}
                     </div>
                     <div className="text-[11px] text-ink-600">
-                      {b.clientName} ({b.eventType} • {b.slot})
+                      {b.customerName} ({b.eventType} • {b.slot})
                     </div>
                   </div>
                   <span
@@ -115,10 +115,10 @@ export default async function AdminCalendarPage() {
                 >
                   <div>
                     <div className="font-bold text-ink-900">
-                      {formatISTDate(b.eventDate, "long")}
+                      {formatISTDate(b.date, "long")}
                     </div>
                     <div className="text-[11px] text-ink-600">
-                      {b.clientName} ({b.eventType} • {b.slot})
+                      {b.customerName} ({b.eventType} • {b.slot})
                     </div>
                   </div>
                   <span
