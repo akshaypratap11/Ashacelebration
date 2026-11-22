@@ -1,14 +1,8 @@
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { Hero } from "@/components/home/Hero";
-import { TrustStrip } from "@/components/home/TrustStrip";
 import { Services } from "@/components/home/Services";
-import { Worlds } from "@/components/home/Worlds";
-import { Moments } from "@/components/home/Moments";
-import { Stats } from "@/components/home/Stats";
-import { HotelTeaser } from "@/components/home/HotelTeaser";
-import { Testimonials } from "@/components/home/Testimonials";
-import { FinalCTA } from "@/components/home/FinalCTA";
+import { TrustStrip } from "@/components/home/TrustStrip";
 import { site, isPlaceholder, type Locale } from "@/data/site-content";
 
 type Props = { params: Promise<{ locale: Locale }> };
@@ -47,14 +41,8 @@ export default async function HomePage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <Hero locale={locale} />
-      <TrustStrip locale={locale} />
       <Services locale={locale} />
-      <Worlds locale={locale} />
-      <Moments locale={locale} />
-      <Stats locale={locale} />
-      <HotelTeaser locale={locale} />
-      <Testimonials locale={locale} />
-      <FinalCTA locale={locale} />
+      <TrustStrip locale={locale} />
     </>
   );
 }
