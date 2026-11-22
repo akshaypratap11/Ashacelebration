@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
 import { Hero } from "@/components/home/Hero";
+import { TrustStrip } from "@/components/home/TrustStrip";
 import { Services } from "@/components/home/Services";
 import { Worlds } from "@/components/home/Worlds";
 import { Moments } from "@/components/home/Moments";
@@ -46,6 +47,7 @@ export default async function HomePage({ params }: Props) {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <Hero locale={locale} />
+      <TrustStrip locale={locale} />
       <Services locale={locale} />
       <Worlds locale={locale} />
       <Moments locale={locale} />
