@@ -4,7 +4,7 @@ import { Hero } from "@/components/sections/Hero";
 import { Worlds } from "@/components/sections/Worlds";
 import { PackagesSection } from "@/components/sections/PackagesSection";
 import { HotelRoomsSection } from "@/components/sections/HotelRoomsSection";
-import { GallerySection } from "@/components/sections/GallerySection";
+import { Moments } from "@/components/sections/Moments";
 import { FaqSection } from "@/components/sections/FaqSection";
 import { ContactSection } from "@/components/sections/ContactSection";
 import { type Locale } from "@/data/site-content";
@@ -31,8 +31,8 @@ export default async function HomePage({ params }: HomePageProps) {
       {/* Curated Packages (auto-hidden when empty) */}
       <PackagesSection />
 
-      {/* Visual Splendor Gallery */}
-      <GallerySection />
+      {/* Visual Splendor Moments Strip */}
+      <Moments locale={locale as Locale} />
 
       {/* Questions & Answers (auto-hidden when empty) */}
       <FaqSection />
