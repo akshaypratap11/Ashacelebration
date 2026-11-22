@@ -19,12 +19,16 @@ interface BookingWizardProps {
   initialVenue?: "marriage-lawn" | "party-lawn";
   initialDate?: string;
   initialSlot?: "FULL_DAY" | "MORNING" | "EVENING";
+  initialType?: string;
+  initialGuests?: string | number;
 }
 
 export function BookingWizard({
   initialVenue = "marriage-lawn",
   initialDate,
   initialSlot = "FULL_DAY",
+  initialType,
+  initialGuests,
 }: BookingWizardProps) {
   const t = useTranslations("booking");
   const locale = useLocale() as "en" | "hi";
@@ -45,8 +49,19 @@ export function BookingWizard({
   })();
   const [eventDate, setEventDate] = useState(defaultDate);
 
-  const [eventType, setEventType] = useState("WEDDING");
-  const [guestCount, setGuestCount] = useState(100);
+  const resolveInitialType = (val?: string) => {
+    if (!val) return "WEDDING";
+    const u = val.toUpperCase();
+    if (u.includes("ENGAGEMENT") || val.includes("सगाई")) return "RING_CEREMONY";
+    if (u.includes("BIRTHDAY") || val.includes("जन्मदिन")) return "BIRTHDAY_PARTY";
+    if (u.includes("ANNIVERSARY") || val.includes("सालगिरह")) return "BIRTHDAY_PARTY";
+    if (u.includes("CORPORATE") || val.includes("कॉर्पोरेट")) return "CORPORATE_EVENT";
+    if (u.includes("SANGEET") || val.includes("संगीत") || val.includes("मेहंदी")) return "SANGEET_MEHENDI";
+    return "WEDDING";
+  };
+
+  const [eventType, setEventType] = useState(resolveInitialType(initialType));
+  const [guestCount, setGuestCount] = useState(initialGuests ? Number(initialGuests) || 100 : 100);
 
   // Client Details
   const [clientName, setClientName] = useState("");

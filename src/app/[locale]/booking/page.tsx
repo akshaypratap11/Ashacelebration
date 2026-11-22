@@ -8,6 +8,8 @@ interface BookingPageProps {
     venue?: "marriage-lawn" | "party-lawn";
     date?: string;
     slot?: "FULL_DAY" | "MORNING" | "EVENING";
+    type?: string;
+    guests?: string;
   }>;
 }
 
@@ -20,11 +22,13 @@ export default async function BookingPage({
   setRequestLocale(locale);
 
   return (
-    <div className="bg-[#FAF7F2] min-h-screen py-10">
+    <div className="bg-ivory min-h-screen py-10">
       <BookingWizard
         initialVenue={query.venue}
         initialDate={query.date}
         initialSlot={query.slot}
+        initialType={query.type}
+        initialGuests={query.guests}
       />
     </div>
   );
