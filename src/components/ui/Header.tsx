@@ -1,305 +1,113 @@
 "use client";
 
-import React, { useState, useEffect, useTransition } from "react";
-import { Link, useRouter, usePathname } from "@/i18n/routing";
+import { useState } from "react";
+import { Crown, Menu, X } from "lucide-react";
+import { Link, usePathname } from "@/i18n/navigation";
 import { useLocale } from "next-intl";
-import { Menu, X, Calendar, ArrowRight } from "lucide-react";
-import { Button } from "./Button";
-import { site, hero, worlds, nav, pick } from "@/data/site-content";
+import { Button } from "@/components/ui/Button";
+import { nav, site, pick, type Locale } from "@/data/site-content";
 
-export function Header() {
-  const locale = useLocale() as "en" | "hi";
-  const router = useRouter();
-  const pathname = usePathname();
-  const [isPending, startTransition] = useTransition();
-
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-
-  // Detect scroll to transition from transparent over hero to solid ivory
-  useEffect(() => {
-    const handleScroll = () => {
-      if (window.scrollY > 20) {
-        setIsScrolled(true);
-      } else {
-        setIsScrolled(false);
-      }
-    };
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  // Prevent background scroll when mobile menu is open
-  useEffect(() => {
-    if (isMobileMenuOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [isMobileMenuOpen]);
-
-  // Language switch handler
-  const handleLanguageChange = (targetLocale: "en" | "hi") => {
-    if (targetLocale === locale) return;
-    startTransition(() => {
-      router.replace(pathname, { locale: targetLocale });
-    });
-  };
-
-  const desktopNavLinks = nav
-    .filter((item) => item.href !== "/")
-    .map((item) => ({
-      href: item.href,
-      label: pick(item.label, locale),
-    }));
-
-  const mobileNavLinks = nav.map((item) => ({
-    href: item.href,
-    label: pick(item.label, locale),
-  }));
+export function Header({ locale }: { locale?: Locale }) {
+  const [open, setOpen] = useState(false);
+  const path = usePathname();
+  const activeLocale = useLocale() as Locale;
+  const currentLocale = locale || activeLocale || "en";
+  const hi = currentLocale === "hi";
+  const active = (h: string) => (h === "/" ? path === "/" : path.startsWith(h));
 
   return (
-    <>
-      <header
-        className={`fixed top-0 inset-x-0 z-40 transition-all duration-300 ${
-          isScrolled
-            ? "bg-ivory/95 backdrop-blur-md border-b border-gold/20 shadow-xs py-3.5"
-            : "bg-transparent border-b border-gold/15 py-5"
-        }`}
-      >
-        <div className="max-w-editorial mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-          {/* Text-Only Wordmark */}
-          <Link
-            href="/"
-            className="group flex flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
-            aria-label={`${site.name} Home`}
-          >
-            <span
-              className={`font-heading text-xl sm:text-2xl font-normal tracking-[0.06em] transition-colors ${
-                isScrolled
-                  ? "text-ink group-hover:text-maroon"
-                  : "text-ivory group-hover:text-gold-light"
-              }`}
-            >
-              {site.name}
-            </span>
-            <span
-              className={`text-[10px] sm:text-[11px] uppercase tracking-[0.22em] font-medium -mt-1 select-none ${
-                isScrolled ? "text-gold" : "text-gold-light"
-              }`}
-            >
-              {locale === "hi" ? "विवाह · समारोह · आवास" : "Lawn · Banquets · Hotel"}
-            </span>
-          </Link>
+    <header className="relative z-40 border-b border-black/10 bg-white">
+      {/* dark corner shape (desktop) */}
+      <div
+        aria-hidden
+        className="absolute right-0 top-0 hidden h-full w-[26%] rounded-bl-[120px] bg-brand lg:block pointer-events-none"
+      />
 
-          {/* Desktop Navigation */}
-          <nav
-            aria-label="Main Navigation"
-            className="hidden lg:flex items-center gap-7 text-xs font-medium uppercase tracking-[0.14em]"
-          >
-            {desktopNavLinks.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`relative py-1 transition-colors hover-gold-underline ${
-                  isScrolled
-                    ? "text-ink/85 hover:text-maroon"
-                    : "text-ivory/90 hover:text-gold-light"
-                }`}
-              >
-                {item.label}
-              </Link>
-            ))}
-          </nav>
+      <div className="relative mx-auto flex h-20 max-w-[1280px] items-center gap-8 px-5 md:px-8">
+        <Link href="/" className="flex items-center gap-3">
+          <Crown className="h-9 w-9 text-brand shrink-0" aria-hidden />
+          <span className="leading-tight">
+            <span className="block font-serif text-2xl font-semibold text-brand">{site.name}</span>
+            <span className="block text-xs text-ink/70">{pick(home_tag, currentLocale)}</span>
+          </span>
+        </Link>
 
-          {/* Right Action: Language Switch + Check Dates CTA */}
-          <div className="hidden sm:flex items-center gap-3">
-            {/* Language Switcher */}
-            <div
-              className={`inline-flex items-center border border-gold/40 rounded-[2px] p-0.5 text-xs font-medium ${
-                isScrolled ? "bg-ivory-dark/70" : "bg-maroon-dark/60 text-ivory"
-              }`}
-              role="group"
-              aria-label="Language selection"
-            >
-              <button
-                type="button"
-                onClick={() => handleLanguageChange("en")}
-                disabled={isPending}
-                className={`px-2.5 py-1 rounded-[2px] transition-all text-xs tracking-wider uppercase ${
-                  locale === "en"
-                    ? isScrolled
-                      ? "bg-maroon text-ivory font-semibold shadow-2xs"
-                      : "bg-gold text-maroon-dark font-semibold shadow-2xs"
-                    : isScrolled
-                    ? "text-ink/70 hover:text-ink"
-                    : "text-ivory/80 hover:text-ivory"
-                }`}
-                aria-pressed={locale === "en"}
-              >
-                EN
-              </button>
-              <button
-                type="button"
-                onClick={() => handleLanguageChange("hi")}
-                disabled={isPending}
-                className={`px-2.5 py-1 rounded-[2px] font-hindi transition-all text-xs ${
-                  locale === "hi"
-                    ? isScrolled
-                      ? "bg-maroon text-ivory font-semibold shadow-2xs"
-                      : "bg-gold text-maroon-dark font-semibold shadow-2xs"
-                    : isScrolled
-                    ? "text-ink/70 hover:text-ink"
-                    : "text-ivory/80 hover:text-ivory"
-                }`}
-                aria-pressed={locale === "hi"}
-              >
-                हिंदी
-              </button>
-            </div>
+        <span aria-hidden className="hidden h-10 w-px bg-black/20 lg:block shrink-0" />
 
-            {/* Check Dates Button */}
-            <Button
-              href="/booking"
-              variant={isScrolled ? "primary" : "outline"}
-              size="sm"
-              className={`hidden lg:inline-flex ${
-                !isScrolled ? "!border-gold-light/60 !text-ivory hover:!bg-gold-light/20" : ""
-              }`}
-            >
-              <Calendar className="w-3.5 h-3.5 mr-1.5 text-gold-light" />
-              <span>{locale === "hi" ? "तारीख देखें" : "Check Dates"}</span>
-            </Button>
-          </div>
-
-          {/* Mobile Menu Trigger & Mobile Language Toggle */}
-          <div className="flex items-center gap-2 lg:hidden">
-            {/* Mobile Lang Button */}
-            <button
-              type="button"
-              onClick={() => handleLanguageChange(locale === "en" ? "hi" : "en")}
-              disabled={isPending}
-              className={`px-2 py-1 text-xs font-semibold uppercase tracking-wider border border-gold/40 rounded-[2px] ${
-                isScrolled ? "bg-ivory-dark/70 text-ink" : "bg-maroon-dark/60 text-ivory"
-              }`}
-              aria-label="Switch language"
-            >
-              {locale === "en" ? "हिन्दी" : "EN"}
-            </button>
-
-            {/* Mobile Hamburger Button */}
-            <button
-              type="button"
-              onClick={() => setIsMobileMenuOpen(true)}
-              className={`inline-flex items-center justify-center p-2 min-h-[44px] min-w-[44px] rounded-[2px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold ${
-                isScrolled ? "text-ink hover:text-maroon" : "text-ivory hover:text-gold-light"
-              }`}
-              aria-label="Open main menu"
-              aria-expanded={isMobileMenuOpen}
-            >
-              <Menu className="w-6 h-6" />
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* Mobile Full-Screen Overlay Drawer */}
-      {isMobileMenuOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Mobile Navigation"
-          className="fixed inset-0 z-50 bg-ivory text-ink flex flex-col justify-between p-6 sm:p-10 overflow-y-auto animate-in fade-in duration-200"
-        >
-          {/* Top Bar inside Menu */}
-          <div className="flex items-center justify-between border-b border-gold/20 pb-5">
+        <nav className="hidden flex-1 gap-8 lg:flex items-center" aria-label="Main">
+          {nav.map((n) => (
             <Link
-              href="/"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="flex flex-col"
+              key={n.href}
+              href={n.href}
+              className={`py-2 text-[15px] transition-colors ${
+                active(n.href)
+                  ? "border-b-2 border-brand font-medium text-brand"
+                  : "text-ink/80 hover:text-brand"
+              }`}
             >
-              <span className="font-heading text-2xl font-normal tracking-[0.06em] text-ink">
-                {site.name}
-              </span>
-              <span className="text-[10px] uppercase tracking-[0.22em] text-gold font-medium">
-                {locale === "hi" ? "विवाह · समारोह · आवास" : "Marriage Lawn · Party Lawn · Hotel"}
-              </span>
+              {pick(n.label, currentLocale)}
             </Link>
+          ))}
+        </nav>
 
-            <button
-              type="button"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="inline-flex items-center justify-center p-2 min-h-[44px] min-w-[44px] rounded-[2px] text-ink hover:text-maroon border border-gold/30 hover:bg-gold-pale/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold"
-              aria-label="Close menu"
-            >
-              <X className="w-6 h-6" />
-            </button>
-          </div>
-
-          {/* Navigation Links - Large Editorial Serif */}
-          <nav className="py-8 space-y-4 my-auto">
-            {mobileNavLinks.map((item) => (
-              <div key={item.href} className="border-b border-gold/15 pb-3">
-                <Link
-                  href={item.href}
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="group flex items-center justify-between text-2xl sm:text-3xl font-heading text-ink hover:text-maroon transition-colors"
-                >
-                  <span>{item.label}</span>
-                  <ArrowRight className="w-5 h-5 text-gold group-hover:translate-x-1.5 transition-transform" />
-                </Link>
-              </div>
-            ))}
-          </nav>
-
-          {/* Bottom Actions inside Menu */}
-          <div className="space-y-4 pt-4 border-t border-gold/20">
-            {/* Language Selection */}
-            <div className="flex items-center justify-between">
-              <span className="text-xs uppercase tracking-[0.16em] text-gold font-medium">
-                Language / भाषा:
-              </span>
-              <div className="inline-flex border border-gold/40 rounded-[2px] bg-ivory-dark p-0.5">
-                <button
-                  type="button"
-                  onClick={() => handleLanguageChange("en")}
-                  className={`px-3 py-1.5 text-xs uppercase font-medium rounded-[2px] ${
-                    locale === "en" ? "bg-maroon text-ivory font-semibold" : "text-ink"
-                  }`}
-                >
-                  English
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleLanguageChange("hi")}
-                  className={`px-3 py-1.5 text-xs font-hindi font-medium rounded-[2px] ${
-                    locale === "hi" ? "bg-maroon text-ivory font-semibold" : "text-ink"
-                  }`}
-                >
-                  हिन्दी
-                </button>
-              </div>
-            </div>
-
-            {/* Check Dates Primary Action */}
-            <Button
-              href="/booking"
-              variant="primary"
-              size="lg"
-              className="w-full justify-center"
-              onClick={() => setIsMobileMenuOpen(false)}
-            >
-              <Calendar className="w-4 h-4 mr-2 text-gold-light" />
-              <span>{locale === "hi" ? "तारीख देखें और बुक करें" : "Check Dates & Reserve"}</span>
-            </Button>
-          </div>
+        <div className="ml-auto hidden items-center gap-4 lg:flex relative z-10">
+          <Link
+            href={path || "/"}
+            locale={hi ? "en" : "hi"}
+            className="text-sm font-medium text-white/80 hover:text-white transition-colors"
+          >
+            {hi ? "EN" : "हिंदी"}
+          </Link>
+          <Button
+            href="/booking"
+            variant="outline"
+            className="!border-white !text-white hover:!bg-white hover:!text-brand"
+          >
+            {hi ? "बुक करें" : "Book Now"}
+          </Button>
         </div>
+
+        <button
+          className="ml-auto p-2 text-ink lg:hidden"
+          onClick={() => setOpen(!open)}
+          aria-expanded={open}
+          aria-label="Menu"
+        >
+          {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+        </button>
+      </div>
+
+      {open && (
+        <nav className="border-t border-black/10 bg-white px-5 pb-6 lg:hidden animate-in fade-in duration-150">
+          {nav.map((n) => (
+            <Link
+              key={n.href}
+              href={n.href}
+              onClick={() => setOpen(false)}
+              className={`block border-b border-black/5 py-4 text-lg ${
+                active(n.href) ? "font-medium text-brand" : "text-ink/80 hover:text-brand"
+              }`}
+            >
+              {pick(n.label, currentLocale)}
+            </Link>
+          ))}
+          <div className="mt-5 flex items-center gap-3">
+            <Button href="/booking" onClick={() => setOpen(false)}>
+              {hi ? "बुक करें" : "Book Now"}
+            </Button>
+            <Link
+              href={path || "/"}
+              locale={hi ? "en" : "hi"}
+              className="flex items-center px-4 py-2 text-sm font-medium text-ink hover:text-brand"
+              onClick={() => setOpen(false)}
+            >
+              {hi ? "EN" : "हिंदी"}
+            </Link>
+          </div>
+        </nav>
       )}
-    </>
+    </header>
   );
 }
+
+const home_tag = { en: "Lawn · Banquet · Hotel", hi: "लॉन · बैंक्वेट · होटल" };
