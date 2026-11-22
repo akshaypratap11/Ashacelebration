@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Suspense } from "react";
 import { setRequestLocale } from "next-intl/server";
 import { BookingWizard } from "@/components/booking/BookingWizard";
 
@@ -23,13 +23,15 @@ export default async function BookingPage({
 
   return (
     <div className="bg-ivory min-h-screen py-10">
-      <BookingWizard
-        initialVenue={query.venue}
-        initialDate={query.date}
-        initialSlot={query.slot}
-        initialType={query.type}
-        initialGuests={query.guests}
-      />
+      <Suspense fallback={<div className="min-h-[400px] flex items-center justify-center text-gold">Loading...</div>}>
+        <BookingWizard
+          initialVenue={query.venue}
+          initialDate={query.date}
+          initialSlot={query.slot}
+          initialType={query.type}
+          initialGuests={query.guests}
+        />
+      </Suspense>
     </div>
   );
 }

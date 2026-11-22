@@ -2,6 +2,7 @@
 
 import React, { useState, useTransition } from "react";
 import { useRouter } from "@/i18n/routing";
+import { useSearchParams } from "next/navigation";
 import { useTranslations, useLocale } from "next-intl";
 import { Button } from "@/components/ui/Button";
 import { GoldDivider } from "@/components/ui/GoldDivider";
@@ -33,23 +34,35 @@ export function BookingWizard({
   const t = useTranslations("booking");
   const locale = useLocale() as "en" | "hi";
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [isPending, startTransition] = useTransition();
 
   const { business, venues } = SITE_CONTENT;
   const hasWhatsapp = !isPlaceholder(business.whatsapp);
 
+  // Read query parameters directly via useSearchParams()
+  const qVenue = searchParams?.get("venue") as "marriage-lawn" | "party-lawn" | null;
+  const qDate = searchParams?.get("date");
+  const qSlot = searchParams?.get("slot") as "FULL_DAY" | "MORNING" | "EVENING" | null;
+  const qType = searchParams?.get("type");
+  const qGuests = searchParams?.get("guests");
+
   // Booking state
-  const [venueSlug, setVenueSlug] = useState<"marriage-lawn" | "party-lawn">(initialVenue);
-  const [slot, setSlot] = useState<"FULL_DAY" | "MORNING" | "EVENING">(initialSlot);
+  const [venueSlug, setVenueSlug] = useState<"marriage-lawn" | "party-lawn">(
+    qVenue || initialVenue || "marriage-lawn"
+  );
+  const [slot, setSlot] = useState<"FULL_DAY" | "MORNING" | "EVENING">(
+    qSlot || initialSlot || "FULL_DAY"
+  );
   
-  const defaultDate = initialDate || (() => {
+  const defaultDate = qDate || initialDate || (() => {
     const d = new Date();
     d.setDate(d.getDate() + 14);
     return d.toISOString().slice(0, 10);
   })();
   const [eventDate, setEventDate] = useState(defaultDate);
 
-  const resolveInitialType = (val?: string) => {
+  const resolveInitialType = (val?: string | null) => {
     if (!val) return "WEDDING";
     const u = val.toUpperCase();
     if (u.includes("ENGAGEMENT") || val.includes("सगाई")) return "RING_CEREMONY";
@@ -60,8 +73,10 @@ export function BookingWizard({
     return "WEDDING";
   };
 
-  const [eventType, setEventType] = useState(resolveInitialType(initialType));
-  const [guestCount, setGuestCount] = useState(initialGuests ? Number(initialGuests) || 100 : 100);
+  const [eventType, setEventType] = useState(resolveInitialType(qType || initialType));
+  const [guestCount, setGuestCount] = useState(
+    Number(qGuests || initialGuests) || 100
+  );
 
   // Client Details
   const [clientName, setClientName] = useState("");
