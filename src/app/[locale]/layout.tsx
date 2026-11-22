@@ -3,15 +3,16 @@ import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import { NextIntlClientProvider } from "next-intl";
-import { Navbar } from "@/components/layout/Navbar";
-import { Footer } from "@/components/layout/Footer";
-import { MobileStickyBottomBar } from "@/components/layout/MobileStickyBottomBar";
+import { Header } from "@/components/ui/Header";
+import { Footer } from "@/components/ui/Footer";
+import { StickyMobileBar } from "@/components/ui/StickyMobileBar";
+import { cormorant, dmSans, tiroHindi } from "@/app/fonts";
 import "../globals.css";
 
 export const metadata: Metadata = {
   title: "Asha Celebration | Marriage Lawn, Party Lawn & Hotel",
   description:
-    "Asha Celebration — premium celebration venue featuring marriage lawn, party lawn, and on-premises hotel accommodations.",
+    "Asha Celebration — a marriage lawn, a party lawn and a hotel, together at one address.",
 };
 
 export function generateStaticParams() {
@@ -37,13 +38,16 @@ export default async function LocaleLayout({
   const messages = await getMessages();
 
   return (
-    <html lang={locale} className="scroll-smooth">
-      <body className="min-h-screen flex flex-col bg-[#FDFBF7] text-[#1D1A18] antialiased">
+    <html
+      lang={locale}
+      className={`scroll-smooth ${cormorant.variable} ${dmSans.variable} ${tiroHindi.variable}`}
+    >
+      <body className="min-h-screen flex flex-col bg-ivory text-ink antialiased selection:bg-gold-pale selection:text-maroon-dark">
         <NextIntlClientProvider locale={locale} messages={messages}>
-          <Navbar />
-          <main className="flex-1 pb-16 lg:pb-0">{children}</main>
+          <Header />
+          <main className="flex-1 pb-20 lg:pb-0">{children}</main>
           <Footer />
-          <MobileStickyBottomBar />
+          <StickyMobileBar />
         </NextIntlClientProvider>
       </body>
     </html>

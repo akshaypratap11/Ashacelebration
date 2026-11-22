@@ -1,0 +1,62 @@
+"use client";
+
+import React from "react";
+import { Link } from "@/i18n/routing";
+import { useLocale } from "next-intl";
+import { Calendar, Phone, MessageCircle } from "lucide-react";
+import { site, isPlaceholder } from "@/data/site-content";
+
+export function StickyMobileBar() {
+  const locale = useLocale() as "en" | "hi";
+
+  const showCall = !isPlaceholder(site.phone);
+  const showWhatsapp = !isPlaceholder(site.whatsapp);
+
+  const checkDatesText = locale === "hi" ? "तारीख देखें" : "Check Dates";
+  const callText = locale === "hi" ? "कॉल करें" : "Call";
+  const whatsappText = "WhatsApp";
+
+  return (
+    <aside
+      aria-label="Mobile quick actions"
+      className="fixed bottom-0 inset-x-0 z-50 lg:hidden bg-ivory/95 backdrop-blur-md border-t border-gold/20 shadow-[0_-4px_24px_rgba(42,35,32,0.08)] px-4 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom))]"
+    >
+      <div className="flex items-center gap-2.5 max-w-md mx-auto w-full">
+        {/* Call Concierge - Hidden if placeholder */}
+        {showCall && (
+          <a
+            href={`tel:${site.phone}`}
+            className="flex-1 inline-flex items-center justify-center gap-1.5 h-11 px-3 border border-gold/40 text-ink bg-ivory-dark hover:bg-gold-pale/40 transition-colors rounded-[2px] text-xs uppercase tracking-wider font-medium select-none active:scale-[0.98]"
+            aria-label="Call Asha Celebration"
+          >
+            <Phone className="w-3.5 h-3.5 text-maroon shrink-0" />
+            <span>{callText}</span>
+          </a>
+        )}
+
+        {/* WhatsApp - Hidden if placeholder */}
+        {showWhatsapp && (
+          <a
+            href={`https://wa.me/${site.whatsapp.replace(/[^0-9]/g, "")}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex-1 inline-flex items-center justify-center gap-1.5 h-11 px-3 border border-[#25D366]/40 text-[#1B803E] bg-[#25D366]/10 hover:bg-[#25D366]/20 transition-colors rounded-[2px] text-xs uppercase tracking-wider font-medium select-none active:scale-[0.98]"
+            aria-label="WhatsApp Asha Celebration"
+          >
+            <MessageCircle className="w-3.5 h-3.5 text-[#25D366] shrink-0" />
+            <span>{whatsappText}</span>
+          </a>
+        )}
+
+        {/* Check Dates - Always visible */}
+        <Link
+          href="/booking"
+          className="flex-[2] inline-flex items-center justify-center gap-2 h-11 px-4 bg-maroon text-ivory hover:bg-maroon-dark transition-all rounded-[2px] text-xs uppercase tracking-[0.14em] font-medium shadow-xs select-none active:scale-[0.98]"
+        >
+          <Calendar className="w-3.5 h-3.5 text-gold-light shrink-0" />
+          <span>{checkDatesText}</span>
+        </Link>
+      </div>
+    </aside>
+  );
+}

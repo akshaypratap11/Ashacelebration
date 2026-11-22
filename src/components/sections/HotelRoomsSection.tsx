@@ -6,7 +6,7 @@ import { Button } from "@/ui/Button";
 import { RoyalFlourish } from "@/ui/Ornament";
 import { PlaceholderImage } from "@/ui/PlaceholderImage";
 import { ArrowRight, Sparkles } from "lucide-react";
-import { SITE_CONTENT, hasRealContent } from "@/data/site-content";
+import { SITE_CONTENT } from "@/data/site-content";
 
 export async function HotelRoomsSection() {
   const locale = (await getLocale()) as "en" | "hi";
@@ -31,7 +31,7 @@ export async function HotelRoomsSection() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {rooms.map((room) => (
+          {rooms.map((room: any) => (
             <Card key={room.id} className="flex flex-col justify-between bg-white">
               <div>
                 <div className="p-3 pb-0">
@@ -62,7 +62,7 @@ export async function HotelRoomsSection() {
                   {room.amenities[locale].length > 0 && (
                     <div className="pt-2 border-t border-gold-200/50">
                       <ul className="space-y-1.5 text-xs text-ink-700">
-                        {room.amenities[locale].map((amenity, idx) => (
+                        {room.amenities[locale].map((amenity: string, idx: number) => (
                           <li key={idx} className="flex items-center gap-2">
                             <Sparkles className="w-3.5 h-3.5 text-gold-600 shrink-0" />
                             <span>{amenity}</span>

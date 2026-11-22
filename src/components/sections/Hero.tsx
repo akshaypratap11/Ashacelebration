@@ -1,79 +1,112 @@
 import React from "react";
 import { Link } from "@/i18n/routing";
-import { getTranslations, getLocale } from "next-intl/server";
-import { Button } from "@/ui/Button";
-import { RoyalFlourish } from "@/ui/Ornament";
-import { PlaceholderImage } from "@/ui/PlaceholderImage";
+import { getLocale } from "next-intl/server";
+import { Button } from "@/components/ui/Button";
+import { PlaceholderImage } from "@/components/ui/PlaceholderImage";
+import { Reveal } from "@/components/ui/Reveal";
+import { hero, site, pick, type Locale } from "@/data/site-content";
 import { Calendar, ArrowRight } from "lucide-react";
-import { SITE_CONTENT, hasRealContent } from "@/data/site-content";
 
 export async function Hero() {
-  const t = await getTranslations("hero");
-  const locale = (await getLocale()) as "en" | "hi";
-  const { hero, business } = SITE_CONTENT;
+  const currentLocale = (await getLocale()) as Locale;
+  const isHi = currentLocale === "hi";
+
+  const eyebrowText = pick(hero.eyebrow, currentLocale);
+  const titleBefore = pick(hero.titleBefore, currentLocale);
+  const titleAccent = pick(hero.titleAccent, currentLocale);
+  const titleAfter = pick(hero.titleAfter, currentLocale);
+  const subText = pick(hero.sub, currentLocale);
 
   return (
-    <section className="relative py-16 sm:py-24 overflow-hidden bg-[#FAF7F2] text-ink-900 border-b border-gold-300/30">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-          {/* Left Column: Editorial Text & CTAs */}
-          <div className="lg:col-span-7 text-center lg:text-left space-y-6">
-            <div className="inline-flex flex-col items-center lg:items-start">
-              {hasRealContent(hero.badge, locale) && (
-                <span className="text-xs font-semibold uppercase tracking-widest text-gold-800 bg-gold-100/80 px-3 py-1 rounded-sm border border-gold-300/50 mb-3">
-                  {hero.badge[locale]}
+    <section className="relative pt-28 sm:pt-36 pb-20 sm:pb-28 overflow-hidden bg-ivory text-ink border-b border-gold/20">
+      <div className="max-w-editorial mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+          {/* Left Column: Editorial Proposition (7 cols) */}
+          <div className="lg:col-span-7 space-y-7">
+            <Reveal delay={0.1}>
+              <div className="inline-flex items-center gap-2">
+                <span className="text-eyebrow font-medium text-gold uppercase tracking-[0.22em] select-none">
+                  {eyebrowText}
                 </span>
-              )}
-              <RoyalFlourish className="opacity-90 text-gold-500 scale-90 -ml-2" />
-            </div>
+                <span className="w-8 h-[1px] bg-gold/50" />
+              </div>
+            </Reveal>
 
-            {/* Main Heading (Text-only Wordmark & Proposition) */}
-            <h1 className="font-heading text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-ink-900 leading-[1.15]">
-              <span>{hero.headingLine1[locale]}</span>
-              <span className="block mt-1 sm:mt-2 text-crimson-700 text-2xl sm:text-4xl lg:text-5xl font-semibold">
-                {hero.headingLine2[locale]}
-              </span>
-            </h1>
+            {/* Main Fluid Heading */}
+            <Reveal delay={0.2}>
+              <h1 className="text-display font-heading font-normal tracking-tight text-ink leading-[1.08]">
+                <span>{titleBefore} </span>
+                <span className="italic font-normal text-gold font-heading">
+                  {titleAccent}{" "}
+                </span>
+                <span>{titleAfter}</span>
+              </h1>
+            </Reveal>
 
             {/* Subtitle */}
-            <p className="text-sm sm:text-base md:text-lg text-ink-600 max-w-xl mx-auto lg:mx-0 font-light leading-relaxed">
-              {hero.subtitle[locale]}
-            </p>
+            <Reveal delay={0.3}>
+              <p className="text-body font-light text-ink/75 leading-relaxed max-w-xl">
+                {subText}
+              </p>
+            </Reveal>
 
-            {/* Mobile-first Action Buttons */}
-            <div className="pt-2 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3 sm:gap-4 w-full sm:w-auto">
-              <Link href="/booking" className="w-full sm:w-auto">
-                <Button
-                  variant="gold"
-                  size="lg"
-                  className="w-full sm:w-auto gap-2.5 text-ink-950 font-bold shadow-md hover:shadow-lg"
-                >
-                  <Calendar className="w-5 h-5 text-ink-900" />
-                  <span>{t("ctaBook")}</span>
-                </Button>
-              </Link>
+            {/* Actions: Primary CTA + Secondary Link */}
+            <Reveal delay={0.4}>
+              <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 sm:gap-4">
+                <Link href="/booking" className="w-full sm:w-auto">
+                  <Button
+                    variant="primary"
+                    size="lg"
+                    className="w-full sm:w-auto gap-2.5 shadow-sm"
+                  >
+                    <Calendar className="w-4 h-4 text-gold-light" />
+                    <span>{isHi ? "तारीख देखें और बुक करें" : "Check Auspicious Dates"}</span>
+                  </Button>
+                </Link>
 
-              <Link href="/marriage-lawn" className="w-full sm:w-auto">
-                <Button
-                  variant="outline"
-                  size="lg"
-                  className="w-full sm:w-auto gap-2 border-gold-400 text-ink-800 hover:bg-gold-50"
-                >
-                  <span>{t("ctaExplore")}</span>
-                  <ArrowRight className="w-4 h-4 text-gold-600" />
-                </Button>
-              </Link>
-            </div>
+                <Link href="/marriage-lawn" className="w-full sm:w-auto">
+                  <Button
+                    variant="outline"
+                    size="lg"
+                    className="w-full sm:w-auto gap-2"
+                  >
+                    <span>{isHi ? "स्थल देखें" : "Explore Sanctuaries"}</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-gold" />
+                  </Button>
+                </Link>
+              </div>
+            </Reveal>
           </div>
 
-          {/* Right Column: Hero Image Slot with PlaceholderImage (Requirement 4) */}
+          {/* Right Column: Large Editorial Imagery (5 cols) */}
           <div className="lg:col-span-5">
-            <PlaceholderImage
-              label={hero.imagePlaceholderLabel}
-              sublabel="Asha Celebration Venue Entrance"
-              aspectRatio="aspect-[4/3] sm:aspect-[16/11]"
-              className="shadow-md"
-            />
+            <Reveal delay={0.3} yOffset={32}>
+              <div className="relative">
+                {/* Decorative background offset frame */}
+                <div className="absolute -inset-2.5 border border-gold/25 rounded-[2px] -z-10 translate-x-2 translate-y-2 pointer-events-none" />
+
+                {site.heroVideo ? (
+                  <div className="relative aspect-[4/3] sm:aspect-[5/4] overflow-hidden rounded-[2px] border border-gold/40">
+                    <video
+                      src={site.heroVideo}
+                      poster={site.heroPoster || undefined}
+                      autoPlay
+                      muted
+                      loop
+                      playsInline
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                ) : (
+                  <PlaceholderImage
+                    label="Asha Celebration Venue Grounds"
+                    sublabel={isHi ? "विवाह लॉन · पार्टी लॉन · होटल" : "Marriage Lawn · Party Lawn · Hotel"}
+                    aspectRatio="aspect-[4/3] sm:aspect-[5/4]"
+                    className="shadow-sm"
+                  />
+                )}
+              </div>
+            </Reveal>
           </div>
         </div>
       </div>

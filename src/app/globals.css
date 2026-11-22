@@ -1,67 +1,32 @@
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Rozha+One&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --background: 40 33% 98%;      /* #FAF7F2 warm ivory */
-    --foreground: 24 10% 10%;      /* #1D1A18 deep charcoal ink */
+    --background: 38 43% 95%;      /* #FAF5EC warm ivory */
+    --foreground: 17 14% 15%;      /* #2A2320 ink */
 
-    --card: 40 30% 97%;
-    --card-foreground: 24 10% 10%;
+    --card: 38 43% 95%;
+    --card-foreground: 17 14% 15%;
 
-    --popover: 40 33% 98%;
-    --popover-foreground: 24 10% 10%;
+    --primary: 348 67% 21%;        /* #5B1220 maroon */
+    --primary-foreground: 38 43% 95%;
 
-    --primary: 348 70% 27%;        /* #751520 deep royal crimson */
-    --primary-foreground: 40 33% 98%;
+    --secondary: 37 51% 48%;      /* #B8893B gold */
+    --secondary-foreground: 17 14% 15%;
 
-    --secondary: 43 68% 46%;      /* #C59B27 antique celebration gold */
-    --secondary-foreground: 24 10% 10%;
+    --muted: 38 40% 89%;          /* #F0E7D6 ivory-dark */
+    --muted-foreground: 17 10% 32%;
 
-    --muted: 40 18% 92%;
-    --muted-foreground: 25 6% 38%;
+    --accent: 41 55% 84%;         /* #EFE0BE gold-pale */
+    --accent-foreground: 348 67% 15%;
 
-    --accent: 43 68% 94%;
-    --accent-foreground: 43 68% 30%;
+    --border: 37 51% 48% / 0.22;  /* Gold hairline */
+    --input: 37 51% 48% / 0.3;
+    --ring: 37 51% 48%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-
-    --border: 40 20% 86%;
-    --input: 40 20% 86%;
-    --ring: 43 68% 46%;
-
-    --radius: 0.375rem;
-  }
-
-  .dark {
-    --background: 24 10% 8%;       /* #171513 dark obsidian */
-    --foreground: 40 33% 96%;
-
-    --card: 24 10% 11%;
-    --card-foreground: 40 33% 96%;
-
-    --popover: 24 10% 11%;
-    --popover-foreground: 40 33% 96%;
-
-    --primary: 348 65% 45%;
-    --primary-foreground: 40 33% 98%;
-
-    --secondary: 43 68% 52%;
-    --secondary-foreground: 24 10% 8%;
-
-    --muted: 24 10% 18%;
-    --muted-foreground: 40 10% 65%;
-
-    --accent: 24 10% 18%;
-    --accent-foreground: 43 68% 70%;
-
-    --border: 24 10% 22%;
-    --input: 24 10% 22%;
-    --ring: 43 68% 52%;
+    --radius: 2px;
   }
 }
 
@@ -69,65 +34,84 @@
   * {
     @apply border-border;
   }
+
   body {
-    @apply bg-[#FDFBF7] text-[#1D1A18] antialiased selection:bg-[#DEC272]/40 selection:text-[#1D1A18];
+    background-color: #FAF5EC;
+    color: #2A2320;
+    font-family: var(--font-body), "DM Sans", -apple-system, sans-serif;
     font-feature-settings: "rlig" 1, "calt" 1;
-    font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
-  h1, h2, h3, h4, .font-heading {
-    font-family: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
-    letter-spacing: 0.02em;
+  h1, h2, h3, h4, h5, h6, .font-heading {
+    font-family: var(--font-heading), "Cormorant Garamond", Georgia, serif;
+    font-weight: 500;
   }
 
-  .font-hindi-heading {
-    font-family: 'Rozha One', 'Cinzel', Georgia, serif;
+  /* Automatic Hindi typography tuning */
+  html[lang="hi"], html[lang="hi"] body {
+    font-family: var(--font-hindi), "Tiro Devanagari Hindi", serif;
+    line-height: 1.72;
+  }
+
+  html[lang="hi"] h1,
+  html[lang="hi"] h2,
+  html[lang="hi"] h3,
+  html[lang="hi"] h4,
+  html[lang="hi"] .font-heading {
+    font-family: var(--font-hindi), "Tiro Devanagari Hindi", serif;
+    line-height: 1.45;
+  }
+
+  /* Emphasis italic styling for luxury magazine feel */
+  em, .italic-accent {
+    font-family: var(--font-heading), "Cormorant Garamond", Georgia, serif;
+    font-style: italic;
+    font-weight: 400;
   }
 }
 
-/* Regal handcrafted ornamental flourishes */
-.border-filigree {
-  border: 1px solid rgba(197, 155, 39, 0.35);
-  box-shadow: 0 0 0 1px rgba(197, 155, 39, 0.1) inset;
+/* Gold underline hover animation */
+.hover-gold-underline {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
 }
 
-.gold-gradient-text {
-  background: linear-gradient(135deg, #B3861B 0%, #D4AF37 50%, #A97F1B 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+.hover-gold-underline::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 0;
+  height: 1px;
+  background-color: #B8893B;
+  transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.crimson-gradient-text {
-  background: linear-gradient(135deg, #751520 0%, #9B222E 60%, #5E1119 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+.hover-gold-underline:hover::after,
+.group:hover .hover-gold-underline::after {
+  width: 100%;
 }
 
-/* Delicate Indian geometric pattern background */
-.bg-mandala-subtle {
-  background-color: #FDFBF7;
-  background-image: radial-gradient(rgba(197, 155, 39, 0.08) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
-
-.bg-mandala-dark {
-  background-color: #171513;
-  background-image: radial-gradient(rgba(212, 175, 55, 0.08) 1px, transparent 1px);
-  background-size: 24px 24px;
+/* Hairline border helper */
+.gold-hairline {
+  border: 1px solid rgba(184, 137, 59, 0.22);
 }
 
 /* Custom scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 ::-webkit-scrollbar-track {
-  background: #FAF7F2;
+  background: #FAF5EC;
 }
 ::-webkit-scrollbar-thumb {
-  background: #DEC272;
-  border-radius: 3px;
+  background: #D9B36A;
+  border-radius: 0;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #C59B27;
+  background: #B8893B;
 }

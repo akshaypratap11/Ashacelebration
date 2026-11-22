@@ -11,147 +11,111 @@ const config: Config = {
     container: {
       center: true,
       padding: {
-        DEFAULT: "1rem",
+        DEFAULT: "1.25rem",
         sm: "1.5rem",
         lg: "2rem",
-        xl: "2.5rem",
-        "2xl": "3rem",
       },
       screens: {
-        "2xl": "1400px",
+        "2xl": "1280px",
       },
     },
     extend: {
       colors: {
-        // Luxury Indian Wedding Warm Editorial Palette
-        ivory: {
-          50: "#FCFBF8",
-          100: "#F9F6EE",
-          200: "#F3EDE0",
-          300: "#E9DFCE",
-          400: "#D6C6AF",
-          DEFAULT: "#F9F6EE",
+        // Royal warmth, editorial design tokens
+        maroon: {
+          DEFAULT: "#5B1220",
+          primary: "#5B1220",
+          dark: "#3E0C16",
         },
-        parchment: "#F5EFE6",
         gold: {
-          50: "#FAF7EE",
-          100: "#F4ECD4",
-          200: "#E9D8A2",
-          300: "#DEC272",
-          400: "#D4AF37", // Royal metallic gold
-          500: "#C59B27", // Antique celebration gold
-          600: "#A97F1B",
-          700: "#866113",
-          800: "#694B12",
-          DEFAULT: "#C59B27",
+          DEFAULT: "#B8893B",
+          light: "#D9B36A",
+          pale: "#EFE0BE",
         },
-        crimson: {
-          50: "#FAF0F1",
-          100: "#F6DDDF",
-          200: "#EEB8BD",
-          300: "#E08992",
-          400: "#CD5561",
-          500: "#B32C3A",
-          600: "#911D29",
-          700: "#751520", // Deep royal sindoor / maroon
-          800: "#5E1119",
-          DEFAULT: "#751520",
-        },
-        forest: {
-          50: "#F1F6F3",
-          100: "#DEECE3",
-          200: "#BDD8C7",
-          500: "#2A523E",
-          700: "#1A3628",
-          800: "#13271D",
-          DEFAULT: "#1A3628",
+        ivory: {
+          DEFAULT: "#FAF5EC",
+          dark: "#F0E7D6",
         },
         ink: {
-          50: "#F6F5F4",
-          100: "#EBE9E7",
-          200: "#D5D1CD",
-          400: "#8B847E",
-          600: "#4A4541",
-          700: "#2E2A27",
-          800: "#1D1A18",
-          900: "#12100F",
-          DEFAULT: "#1D1A18",
+          DEFAULT: "#2A2320",
+          text: "#2A2320",
         },
-        // shadcn compatible semantic tokens
-        border: "hsl(var(--border))",
-        input: "hsl(var(--input))",
-        ring: "hsl(var(--ring))",
-        background: "hsl(var(--background))",
-        foreground: "hsl(var(--foreground))",
+
+        // Semantic bindings mapped to editorial tokens
+        border: "rgba(184, 137, 59, 0.22)", // Gold hairline
+        input: "rgba(184, 137, 59, 0.3)",
+        ring: "#B8893B",
+        background: "#FAF5EC",
+        foreground: "#2A2320",
         primary: {
-          DEFAULT: "hsl(var(--primary))",
-          foreground: "hsl(var(--primary-foreground))",
+          DEFAULT: "#5B1220",
+          foreground: "#FAF5EC",
         },
         secondary: {
-          DEFAULT: "hsl(var(--secondary))",
-          foreground: "hsl(var(--secondary-foreground))",
-        },
-        destructive: {
-          DEFAULT: "hsl(var(--destructive))",
-          foreground: "hsl(var(--destructive-foreground))",
+          DEFAULT: "#B8893B",
+          foreground: "#2A2320",
         },
         muted: {
-          DEFAULT: "hsl(var(--muted))",
-          foreground: "hsl(var(--muted-foreground))",
+          DEFAULT: "#F0E7D6",
+          foreground: "#5A4F4A",
         },
         accent: {
-          DEFAULT: "hsl(var(--accent))",
-          foreground: "hsl(var(--accent-foreground))",
-        },
-        popover: {
-          DEFAULT: "hsl(var(--popover))",
-          foreground: "hsl(var(--popover-foreground))",
+          DEFAULT: "#EFE0BE",
+          foreground: "#3E0C16",
         },
         card: {
-          DEFAULT: "hsl(var(--card))",
-          foreground: "hsl(var(--card-foreground))",
+          DEFAULT: "#FAF5EC",
+          foreground: "#2A2320",
         },
       },
       fontFamily: {
-        serif: [
-          "Cinzel",
-          "Playfair Display",
-          "Cormorant Garamond",
-          "Georgia",
-          "serif",
+        heading: ["var(--font-heading)", "Cormorant Garamond", "Georgia", "serif"],
+        body: ["var(--font-body)", "DM Sans", "-apple-system", "sans-serif"],
+        hindi: ["var(--font-hindi)", "Tiro Devanagari Hindi", "serif"],
+      },
+      fontSize: {
+        display: [
+          "clamp(2.5rem, 5vw + 1rem, 4.5rem)",
+          { lineHeight: "1.08", letterSpacing: "-0.01em" },
         ],
-        sans: [
-          "Plus Jakarta Sans",
-          "Inter",
-          "system-ui",
-          "-apple-system",
-          "sans-serif",
+        h1: [
+          "clamp(2rem, 3.5vw + 0.8rem, 3.25rem)",
+          { lineHeight: "1.15", letterSpacing: "-0.01em" },
         ],
-        hindi: [
-          "Rozha One",
-          "Noto Serif Devanagari",
-          "Tiro Devanagari Hindi",
-          "serif",
+        h2: [
+          "clamp(1.5rem, 2.5vw + 0.5rem, 2.25rem)",
+          { lineHeight: "1.2" },
+        ],
+        h3: [
+          "clamp(1.25rem, 1.5vw + 0.5rem, 1.65rem)",
+          { lineHeight: "1.3" },
+        ],
+        body: [
+          "clamp(0.9375rem, 0.4vw + 0.85rem, 1.0625rem)",
+          { lineHeight: "1.65" },
+        ],
+        small: [
+          "clamp(0.8125rem, 0.2vw + 0.75rem, 0.875rem)",
+          { lineHeight: "1.5" },
+        ],
+        eyebrow: [
+          "clamp(0.6875rem, 0.2vw + 0.625rem, 0.75rem)",
+          { letterSpacing: "0.22em", lineHeight: "1.4" },
         ],
       },
       borderRadius: {
-        lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
-        sm: "calc(var(--radius) - 4px)",
+        DEFAULT: "2px",
+        none: "0px",
+        sm: "1px",
+        md: "2px",
+        lg: "2px",
+        full: "9999px",
       },
-      keyframes: {
-        "fade-in": {
-          "0%": { opacity: "0", transform: "translateY(8px)" },
-          "100%": { opacity: "1", transform: "translateY(0)" },
-        },
-        "gold-shimmer": {
-          "0%": { backgroundPosition: "-200% 0" },
-          "100%": { backgroundPosition: "200% 0" },
-        },
+      maxWidth: {
+        editorial: "1280px",
       },
-      animation: {
-        "fade-in": "fade-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards",
-        "gold-shimmer": "gold-shimmer 4s ease-in-out infinite",
+      borderWidth: {
+        hairline: "1px",
       },
     },
   },

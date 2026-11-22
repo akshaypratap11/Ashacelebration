@@ -1,123 +1,155 @@
 import React from "react";
 import { Link } from "@/i18n/routing";
-import { getTranslations, getLocale } from "next-intl/server";
-import { Card } from "@/ui/Card";
-import { Button } from "@/ui/Button";
-import { RoyalFlourish } from "@/ui/Ornament";
-import { PlaceholderImage } from "@/ui/PlaceholderImage";
-import { ArrowRight, Check } from "lucide-react";
-import { SITE_CONTENT, hasRealContent, isPlaceholder } from "@/data/site-content";
+import { getLocale } from "next-intl/server";
+import { SectionHeading } from "@/components/ui/SectionHeading";
+import { Button } from "@/components/ui/Button";
+import { PlaceholderImage } from "@/components/ui/PlaceholderImage";
+import { Reveal } from "@/components/ui/Reveal";
+import { GoldDivider } from "@/components/ui/GoldDivider";
+import { worlds, pick, type Locale } from "@/data/site-content";
+import { ArrowRight } from "lucide-react";
 
 export async function VenuesGrid() {
-  const tSec = await getTranslations("venuesSection");
-  const locale = (await getLocale()) as "en" | "hi";
-  const { venues } = SITE_CONTENT;
+  const currentLocale = (await getLocale()) as Locale;
+  const isHi = currentLocale === "hi";
 
-  const venueList = [venues.marriageLawn, venues.partyLawn, venues.hotel];
+  const [marriageLawn, partyLawn, hotel] = worlds;
 
   return (
-    <section className="py-16 sm:py-24 bg-[#FAF7F2] text-ink-900 border-b border-gold-300/30">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="text-center max-w-2xl mx-auto mb-14">
-          <span className="text-xs font-semibold uppercase tracking-widest text-gold-800 bg-gold-100 px-3 py-1 rounded-sm border border-gold-300/50">
-            {tSec("badge")}
-          </span>
-          <h2 className="font-heading text-3xl sm:text-4xl font-bold tracking-tight text-ink-900 mt-3">
-            {tSec("title")}
-          </h2>
-          <RoyalFlourish className="my-2.5 opacity-80" />
-          <p className="text-xs sm:text-sm text-ink-600 leading-relaxed">
-            {tSec("subtitle")}
-          </p>
-        </div>
+    <section className="py-20 sm:py-32 bg-ivory text-ink border-b border-gold/20">
+      <div className="max-w-editorial mx-auto px-4 sm:px-6 lg:px-8 space-y-16 sm:space-y-24">
+        {/* Section Heading */}
+        <Reveal>
+          <SectionHeading
+            eyebrow={isHi ? "स्थल एवं अनुभव" : "The Sanctuaries"}
+            title={isHi ? "हर उत्सव के लिए" : "A Sanctuary For Every"}
+            italicAccent={isHi ? "एक भव्य स्थल" : "Celebration"}
+            intro={
+              isHi
+                ? "विवाह लॉन, पार्टी लॉन और होटल — एक ही परिसर में आयोजित आपकी हर रस्म और उत्सव के लिए।"
+                : "A marriage lawn, a party lawn, and guest hotel rooms — seamlessly integrated at one distinguished address."
+            }
+            align="center"
+          />
+        </Reveal>
 
-        {/* 3-card Editorial Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {venueList.map((venue) => {
-            const hasFeatures = venue.features[locale].length > 0;
-            const hasTag = hasRealContent(venue.tag, locale);
+        {/* Feature 1: Grand Marriage Lawn (Heroic Asymmetric Showcase) */}
+        {marriageLawn && (
+          <Reveal delay={0.15}>
+            <div className="border border-gold/25 bg-ivory-dark/30 rounded-[2px] p-6 sm:p-10 lg:p-12">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                <div className="lg:col-span-7">
+                  <PlaceholderImage
+                    label={pick(marriageLawn.title, currentLocale)}
+                    sublabel={isHi ? "भव्य विवाह समारोह और मंडप" : "Grand Wedding & Mandap Pavilion"}
+                    aspectRatio="aspect-[16/10] sm:aspect-[16/9]"
+                    className="shadow-sm"
+                  />
+                </div>
 
-            return (
-              <Card
-                key={venue.slug}
-                className="flex flex-col justify-between group hover:-translate-y-0.5 transition-all duration-300 bg-white border border-[#E9DFCE]"
-              >
-                <div>
-                  {/* Image slot with PlaceholderImage (Requirement 4) */}
-                  <div className="p-3 pb-0">
-                    <PlaceholderImage
-                      label={venue.imagePlaceholderLabel}
-                      sublabel={venue.name[locale]}
-                      aspectRatio="aspect-[16/10]"
-                    />
+                <div className="lg:col-span-5 space-y-5">
+                  <div className="space-y-2">
+                    <span className="text-eyebrow font-medium text-gold uppercase tracking-[0.22em]">
+                      {isHi ? "मुख्य स्थल 01" : "Sanctuary 01"}
+                    </span>
+                    <h3 className="text-h2 font-heading font-normal tracking-tight text-ink">
+                      {pick(marriageLawn.title, currentLocale)}
+                    </h3>
                   </div>
 
-                  {/* Content */}
-                  <div className="p-6 space-y-4">
-                    <div>
-                      {hasTag && (
-                        <span className="text-[11px] uppercase tracking-wider text-gold-700 font-semibold block mb-1">
-                          {venue.tag[locale]}
-                        </span>
-                      )}
-                      <h3 className="font-heading text-xl font-bold text-ink-900">
-                        {venue.name[locale]}
-                      </h3>
-                      <div className="text-xs text-crimson-700 font-bold mt-1">
-                        {venue.priceNote[locale]}
-                      </div>
-                    </div>
+                  <GoldDivider className="justify-start opacity-60" />
 
-                    <p className="text-xs sm:text-sm text-ink-600 leading-relaxed">
-                      {venue.description[locale]}
+                  <p className="text-body font-light text-ink/75 leading-relaxed">
+                    {pick(marriageLawn.text, currentLocale)}
+                  </p>
+
+                  <div className="pt-2">
+                    <Link href={`/${marriageLawn.slug}`}>
+                      <Button variant="primary" size="default" className="gap-2">
+                        <span>{isHi ? "लॉन विवरण देखें" : "Explore Marriage Lawn"}</span>
+                        <ArrowRight className="w-3.5 h-3.5 text-gold-light" />
+                      </Button>
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </Reveal>
+        )}
+
+        {/* Features 2 & 3: Party Lawn & Hotel (Asymmetric Paired Cards) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10">
+          {/* Party Lawn */}
+          {partyLawn && (
+            <Reveal delay={0.2}>
+              <div className="border border-gold/25 bg-ivory-dark/30 rounded-[2px] p-6 sm:p-8 flex flex-col justify-between h-full group hover:border-gold/50 transition-colors">
+                <div className="space-y-6">
+                  <PlaceholderImage
+                    label={pick(partyLawn.title, currentLocale)}
+                    sublabel={isHi ? "हल्दी, मेहंदी एवं कॉकटेल समारोह" : "Sangeet, Cocktail & Intimate Gatherings"}
+                    aspectRatio="aspect-[16/10]"
+                  />
+
+                  <div className="space-y-2.5">
+                    <span className="text-eyebrow font-medium text-gold uppercase tracking-[0.22em]">
+                      {isHi ? "स्थल 02" : "Sanctuary 02"}
+                    </span>
+                    <h3 className="text-h3 font-heading font-normal tracking-tight text-ink">
+                      {pick(partyLawn.title, currentLocale)}
+                    </h3>
+                    <p className="text-small font-light text-ink/75 leading-relaxed">
+                      {pick(partyLawn.text, currentLocale)}
                     </p>
-
-                    {/* Quick specs strip (only display if not TBD) */}
-                    <div className="grid grid-cols-2 gap-2 py-2 border-y border-gold-200/50 text-xs text-ink-700">
-                      <div>
-                        <span className="text-[10px] uppercase text-ink-400 block font-semibold">
-                          Capacity
-                        </span>
-                        <span className="font-medium">{venue.capacity[locale]}</span>
-                      </div>
-                      <div>
-                        <span className="text-[10px] uppercase text-ink-400 block font-semibold">
-                          Area / Size
-                        </span>
-                        <span className="font-medium">{venue.size[locale]}</span>
-                      </div>
-                    </div>
-
-                    {/* Features checklist (only if real features exist per Rule 3) */}
-                    {hasFeatures && (
-                      <ul className="space-y-2 text-xs text-ink-700">
-                        {venue.features[locale].map((feat, idx) => (
-                          <li key={idx} className="flex items-start gap-2">
-                            <Check className="w-3.5 h-3.5 text-forest-700 shrink-0 mt-0.5" />
-                            <span className="leading-snug">{feat}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
                   </div>
                 </div>
 
-                {/* Action Button */}
-                <div className="p-6 pt-0">
-                  <Link href={`/${venue.slug}`} className="block w-full">
-                    <Button
-                      variant="outline"
-                      className="w-full justify-between hover:bg-crimson-700 hover:text-white hover:border-crimson-700 transition-colors"
-                    >
-                      <span>View {venue.name[locale]} Details</span>
-                      <ArrowRight className="w-4 h-4 text-gold-600 group-hover:text-white" />
+                <div className="pt-6 border-t border-gold/15 mt-6">
+                  <Link href={`/${partyLawn.slug}`} className="inline-block w-full">
+                    <Button variant="outline" size="default" className="w-full justify-between">
+                      <span>{isHi ? "पार्टी लॉन देखें" : "Explore Party Lawn"}</span>
+                      <ArrowRight className="w-3.5 h-3.5 text-gold" />
                     </Button>
                   </Link>
                 </div>
-              </Card>
-            );
-          })}
+              </div>
+            </Reveal>
+          )}
+
+          {/* Hotel & Guest Rooms */}
+          {hotel && (
+            <Reveal delay={0.25}>
+              <div className="border border-gold/25 bg-ivory-dark/30 rounded-[2px] p-6 sm:p-8 flex flex-col justify-between h-full group hover:border-gold/50 transition-colors">
+                <div className="space-y-6">
+                  <PlaceholderImage
+                    label={pick(hotel.title, currentLocale)}
+                    sublabel={isHi ? "अतिथियों के लिए सुविधाजनक आवास" : "On-site Guest Suites & Family Stay"}
+                    aspectRatio="aspect-[16/10]"
+                  />
+
+                  <div className="space-y-2.5">
+                    <span className="text-eyebrow font-medium text-gold uppercase tracking-[0.22em]">
+                      {isHi ? "स्थल 03" : "Sanctuary 03"}
+                    </span>
+                    <h3 className="text-h3 font-heading font-normal tracking-tight text-ink">
+                      {pick(hotel.title, currentLocale)}
+                    </h3>
+                    <p className="text-small font-light text-ink/75 leading-relaxed">
+                      {pick(hotel.text, currentLocale)}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="pt-6 border-t border-gold/15 mt-6">
+                  <Link href={`/${hotel.slug}`} className="inline-block w-full">
+                    <Button variant="outline" size="default" className="w-full justify-between">
+                      <span>{isHi ? "होटल और कमरे देखें" : "Explore Hotel & Rooms"}</span>
+                      <ArrowRight className="w-3.5 h-3.5 text-gold" />
+                    </Button>
+                  </Link>
+                </div>
+              </div>
+            </Reveal>
+          )}
         </div>
       </div>
     </section>

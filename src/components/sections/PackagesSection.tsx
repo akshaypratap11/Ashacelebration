@@ -30,7 +30,7 @@ export async function PackagesSection() {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {packages.map((pkg) => (
+          {packages.map((pkg: any) => (
             <Card key={pkg.id} className="flex flex-col justify-between p-6 bg-white">
               <div>
                 <h3 className="font-heading text-xl font-bold text-ink-900">
@@ -41,7 +41,7 @@ export async function PackagesSection() {
                 </div>
                 {pkg.items[locale].length > 0 && (
                   <ul className="space-y-2.5 text-xs text-ink-700 mb-6">
-                    {pkg.items[locale].map((item, idx) => (
+                    {pkg.items[locale].map((item: string, idx: number) => (
                       <li key={idx} className="flex items-start gap-2">
                         <Check className="w-4 h-4 text-forest-700 shrink-0 mt-0.5" />
                         <span>{item}</span>
