@@ -1,7 +1,7 @@
 import React from "react";
 import { setRequestLocale } from "next-intl/server";
 import { Hero } from "@/components/sections/Hero";
-import { VenuesGrid } from "@/components/sections/VenuesGrid";
+import { Worlds } from "@/components/sections/Worlds";
 import { PackagesSection } from "@/components/sections/PackagesSection";
 import { HotelRoomsSection } from "@/components/sections/HotelRoomsSection";
 import { GallerySection } from "@/components/sections/GallerySection";
@@ -23,7 +23,7 @@ export default async function HomePage({ params }: HomePageProps) {
       <Hero locale={locale as Locale} />
 
       {/* 3 Main Sanctuaries: Marriage Lawn, Party Lawn, Hotel */}
-      <VenuesGrid />
+      <Worlds locale={locale as Locale} />
 
       {/* Boutique Hotel & Guest Rooms (auto-hidden when empty) */}
       <HotelRoomsSection />
