@@ -111,6 +111,94 @@ export const moments = [
   { label: { en: "Stay", hi: "आवास" }, image: "" },
 ];
 
+export const PREVIEW = process.env.NEXT_PUBLIC_PREVIEW === "1";
+
+export type Slot = "DAY" | "NIGHT" | "FULL_DAY";
+const soon: L = { en: "Description coming soon", hi: "जानकारी जल्द आ रही है" };
+
+export type Venue = {
+  slug: "marriage-lawn" | "party-lawn";
+  name: L; tagline: L; intro: L;
+  facts: { label: L; value: string }[];          // value "TBD" = hidden
+  price: string; priceNote: L;                   // "₹ XX,XXX" = placeholder
+  features: { title: L; text: L; placeholder?: boolean }[];
+  gallery: { src: string; alt: L; category: "decor" | "stage" | "dining" | "events" }[];
+  packages: { name: L; price: string; unit: L; inclusions: L[]; highlight?: boolean; placeholder?: boolean }[];
+  faqs: { q: L; a: L; placeholder?: boolean }[];
+  eventTypes: L[];
+  booked: Record<string, Slot[]>;                // "2026-12-05": ["NIGHT"]
+};
+
+export const venues: Record<Venue["slug"], Venue> = {
+  "marriage-lawn": {
+    slug: "marriage-lawn",
+    name: { en: "Marriage Lawn", hi: "मैरिज लॉन" },
+    tagline: { en: "For weddings and grand ceremonies", hi: "विवाह और भव्य समारोहों के लिए" },
+    intro: soon,
+    facts: [
+      { label: { en: "Capacity", hi: "क्षमता" }, value: "TBD" },
+      { label: { en: "Lawn area", hi: "लॉन क्षेत्र" }, value: "TBD" },
+      { label: { en: "Parking", hi: "पार्किंग" }, value: "TBD" },
+    ],
+    price: "₹ XX,XXX",
+    priceNote: { en: "Starting price", hi: "शुरुआती दर" },
+    features: [
+      { title: { en: "Feature coming soon", hi: "जल्द आ रहा है" }, text: soon, placeholder: true },
+      { title: { en: "Feature coming soon", hi: "जल्द आ रहा है" }, text: soon, placeholder: true },
+      { title: { en: "Feature coming soon", hi: "जल्द आ रहा है" }, text: soon, placeholder: true },
+      { title: { en: "Feature coming soon", hi: "जल्द आ रहा है" }, text: soon, placeholder: true },
+    ],
+    gallery: [], // client ki real photos aane par bharo
+    packages: [
+      { name: { en: "Package 1", hi: "पैकेज 1" }, price: "₹ XX,XXX", unit: { en: "per plate", hi: "प्रति प्लेट" }, inclusions: [soon], placeholder: true },
+      { name: { en: "Package 2", hi: "पैकेज 2" }, price: "₹ XX,XXX", unit: { en: "per plate", hi: "प्रति प्लेट" }, inclusions: [soon], highlight: true, placeholder: true },
+      { name: { en: "Package 3", hi: "पैकेज 3" }, price: "₹ XX,XXX", unit: { en: "per plate", hi: "प्रति प्लेट" }, inclusions: [soon], placeholder: true },
+    ],
+    faqs: [{ q: { en: "Question coming soon", hi: "प्रश्न जल्द" }, a: soon, placeholder: true }],
+    eventTypes: [
+      { en: "Wedding", hi: "शादी" }, { en: "Engagement", hi: "सगाई" },
+      { en: "Reception", hi: "रिसेप्शन" }, { en: "Sangeet / Haldi", hi: "संगीत / हल्दी" },
+    ],
+    booked: {},
+  },
+  "party-lawn": {
+    slug: "party-lawn",
+    name: { en: "Party Lawn", hi: "पार्टी लॉन" },
+    tagline: { en: "For birthdays, parties and gatherings", hi: "जन्मदिन, पार्टी और मेल-मिलाप के लिए" },
+    intro: soon,
+    facts: [
+      { label: { en: "Capacity", hi: "क्षमता" }, value: "TBD" },
+      { label: { en: "Booking", hi: "बुकिंग" }, value: "TBD" },
+    ],
+    price: "₹ XX,XXX",
+    priceNote: { en: "Starting price", hi: "शुरुआती दर" },
+    features: [
+      { title: { en: "Feature coming soon", hi: "जल्द आ रहा है" }, text: soon, placeholder: true },
+      { title: { en: "Feature coming soon", hi: "जल्द आ रहा है" }, text: soon, placeholder: true },
+      { title: { en: "Feature coming soon", hi: "जल्द आ रहा है" }, text: soon, placeholder: true },
+    ],
+    gallery: [],
+    packages: [
+      { name: { en: "Package 1", hi: "पैकेज 1" }, price: "₹ XX,XXX", unit: { en: "per event", hi: "प्रति इवेंट" }, inclusions: [soon], placeholder: true },
+      { name: { en: "Package 2", hi: "पैकेज 2" }, price: "₹ XX,XXX", unit: { en: "per event", hi: "प्रति इवेंट" }, inclusions: [soon], placeholder: true },
+    ],
+    faqs: [{ q: { en: "Question coming soon", hi: "प्रश्न जल्द" }, a: soon, placeholder: true }],
+    eventTypes: [
+      { en: "Birthday", hi: "जन्मदिन" }, { en: "Anniversary", hi: "सालगिरह" },
+      { en: "Kitty party", hi: "किटी पार्टी" }, { en: "Corporate", hi: "कॉर्पोरेट" },
+      { en: "Baby shower", hi: "बेबी शॉवर" },
+    ],
+    booked: {},
+  },
+};
+
+// Section tabhi dikhao jab real item ho (ya PREVIEW on ho)
+export const hasReal = <T extends { placeholder?: boolean }>(items: T[]) =>
+  items.length > 0 && (PREVIEW || items.some((i) => !i.placeholder));
+export const realOnly = <T extends { placeholder?: boolean }>(items: T[]) =>
+  PREVIEW ? items : items.filter((i) => !i.placeholder);
+
+
 // Helper export for backwards compatibility where needed
 export const SITE_CONTENT = {
   business: {
