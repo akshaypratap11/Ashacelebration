@@ -1,56 +1,56 @@
-import React from "react";
+import type { Metadata } from "next";
 import { setRequestLocale } from "next-intl/server";
-import { Hero } from "@/components/sections/Hero";
-import { Worlds } from "@/components/sections/Worlds";
-import { Stats } from "@/components/sections/Stats";
-import { PackagesSection } from "@/components/sections/PackagesSection";
-import { HotelTeaser } from "@/components/sections/HotelTeaser";
-import { Moments } from "@/components/sections/Moments";
-import { Testimonials } from "@/components/sections/Testimonials";
-import { FaqSection } from "@/components/sections/FaqSection";
-import { ContactSection } from "@/components/sections/ContactSection";
-import { FinalCTA } from "@/components/sections/FinalCTA";
-import { type Locale } from "@/data/site-content";
+import { Hero } from "@/components/home/Hero";
+import { Worlds } from "@/components/home/Worlds";
+import { Moments } from "@/components/home/Moments";
+import { Stats } from "@/components/home/Stats";
+import { HotelTeaser } from "@/components/home/HotelTeaser";
+import { Testimonials } from "@/components/home/Testimonials";
+import { FinalCTA } from "@/components/home/FinalCTA";
+import { site, isPlaceholder, type Locale } from "@/data/site-content";
 
-interface HomePageProps {
-  params: Promise<{ locale: string }>;
+type Props = { params: Promise<{ locale: Locale }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params;
+  const hi = locale === "hi";
+  return {
+    title: hi
+      ? `${site.name} | विवाह लॉन, पार्टी लॉन और होटल`
+      : `${site.name} | Marriage Lawn, Party Lawn & Hotel`,
+    description: hi
+      ? "शादी, समारोह और ठहरने के लिए एक ही जगह।"
+      : "Weddings, celebrations and stay, all at one address.",
+    openGraph: { title: site.name, type: "website", locale: hi ? "hi_IN" : "en_IN" },
+  };
 }
 
-export default async function HomePage({ params }: HomePageProps) {
+export default async function HomePage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
 
+  // JSON-LD: placeholder wali fields chhod di jati hain
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": ["LocalBusiness", "EventVenue", "Hotel"],
+    name: site.name,
+    ...(!isPlaceholder(site.phone) && { telephone: `+91${site.phone}` }),
+    ...(!isPlaceholder(site.address) && { address: site.address }),
+  };
+
   return (
-    <div className="flex flex-col">
-      {/* Full-viewport Hero with embedded QuickCheck */}
-      <Hero locale={locale as Locale} />
-
-      {/* 3 Main Sanctuaries: Marriage Lawn, Party Lawn, Hotel */}
-      <Worlds locale={locale as Locale} />
-
-      {/* Animated Counter Stats (auto-hidden when empty) */}
-      <Stats locale={locale as Locale} />
-
-      {/* Hotel & Guest Rooms Teaser */}
-      <HotelTeaser locale={locale as Locale} />
-
-      {/* Curated Packages (auto-hidden when empty) */}
-      <PackagesSection />
-
-      {/* Visual Splendor Moments Strip */}
-      <Moments locale={locale as Locale} />
-
-      {/* Guest Testimonials Quote Carousel (auto-hidden when empty) */}
-      <Testimonials locale={locale as Locale} />
-
-      {/* Questions & Answers (auto-hidden when empty) */}
-      <FaqSection />
-
-      {/* Visit & Contact Concierge */}
-      <ContactSection />
-
-      {/* Final Call to Action */}
-      <FinalCTA locale={locale as Locale} />
-    </div>
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+      />
+      <Hero locale={locale} />
+      <Worlds locale={locale} />
+      <Moments locale={locale} />
+      <Stats locale={locale} />
+      <HotelTeaser locale={locale} />
+      <Testimonials locale={locale} />
+      <FinalCTA locale={locale} />
+    </>
   );
 }
