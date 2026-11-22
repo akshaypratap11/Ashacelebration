@@ -5,7 +5,7 @@ import { Link, useRouter, usePathname } from "@/i18n/routing";
 import { useLocale } from "next-intl";
 import { Menu, X, Calendar, ArrowRight } from "lucide-react";
 import { Button } from "./Button";
-import { site, hero, worlds } from "@/data/site-content";
+import { site, hero, worlds, nav, pick } from "@/data/site-content";
 
 export function Header() {
   const locale = useLocale() as "en" | "hi";
@@ -51,28 +51,17 @@ export function Header() {
     });
   };
 
-  const navLinks = [
-    {
-      href: "/marriage-lawn",
-      label: locale === "hi" ? "मैरिज लॉन" : "Marriage Lawn",
-    },
-    {
-      href: "/party-lawn",
-      label: locale === "hi" ? "पार्टी लॉन" : "Party Lawn",
-    },
-    {
-      href: "/hotel",
-      label: locale === "hi" ? "होटल और कमरे" : "Hotel & Rooms",
-    },
-    {
-      href: "/gallery",
-      label: locale === "hi" ? "गैलरी" : "Gallery",
-    },
-    {
-      href: "/contact",
-      label: locale === "hi" ? "संपर्क" : "Contact",
-    },
-  ];
+  const desktopNavLinks = nav
+    .filter((item) => item.href !== "/")
+    .map((item) => ({
+      href: item.href,
+      label: pick(item.label, locale),
+    }));
+
+  const mobileNavLinks = nav.map((item) => ({
+    href: item.href,
+    label: pick(item.label, locale),
+  }));
 
   return (
     <>
@@ -113,7 +102,7 @@ export function Header() {
             aria-label="Main Navigation"
             className="hidden lg:flex items-center gap-7 text-xs font-medium uppercase tracking-[0.14em]"
           >
-            {navLinks.map((item) => (
+            {desktopNavLinks.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
@@ -254,7 +243,7 @@ export function Header() {
 
           {/* Navigation Links - Large Editorial Serif */}
           <nav className="py-8 space-y-4 my-auto">
-            {navLinks.map((item) => (
+            {mobileNavLinks.map((item) => (
               <div key={item.href} className="border-b border-gold/15 pb-3">
                 <Link
                   href={item.href}

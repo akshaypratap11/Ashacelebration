@@ -13,6 +13,46 @@ export const hasRealContent = (l?: L, locale?: Locale): boolean => {
   return !isPlaceholder(val);
 };
 
+export const nav = [
+  { href: "/",             label: { en: "Home", hi: "होम" } },
+  { href: "/marriage-lawn", label: { en: "Marriage Lawn", hi: "मैरिज लॉन" } },
+  { href: "/party-lawn",    label: { en: "Party Lawn", hi: "पार्टी लॉन" } },
+  { href: "/hotel",         label: { en: "Hotel", hi: "होटल" } },
+  { href: "/gallery",       label: { en: "Gallery", hi: "गैलरी" } },
+  { href: "/contact",       label: { en: "Contact", hi: "संपर्क" } },
+];
+
+export const home = {
+  badge: { en: "Weddings · Celebrations · Stay", hi: "विवाह · समारोह · आवास" },
+  subtitle: { en: "Marriage Lawn, Party Lawn & Hotel", hi: "मैरिज लॉन, पार्टी लॉन और होटल" },
+  text: { en: "Description coming soon", hi: "जानकारी जल्द आ रही है" },
+  features: [
+    { icon: "heart",  label: { en: "Marriage Lawn", hi: "मैरिज लॉन" } },
+    { icon: "party",  label: { en: "Party Lawn", hi: "पार्टी लॉन" } },
+    { icon: "bed",    label: { en: "Hotel & Rooms", hi: "होटल और कमरे" } },
+  ],
+  services: {
+    eyebrow: { en: "Our Services", hi: "हमारी सेवाएँ" },
+    title: { en: "A place for every celebration", hi: "हर उत्सव के लिए एक जगह" },
+    text: { en: "Description coming soon", hi: "जानकारी जल्द आ रही है" },
+    items: [
+      { icon: "heart",  label: { en: "Wedding Functions", hi: "विवाह समारोह" } },
+      { icon: "cake",   label: { en: "Birthday Parties", hi: "जन्मदिन पार्टी" } },
+      { icon: "brief",  label: { en: "Corporate Events", hi: "कॉर्पोरेट इवेंट" } },
+      { icon: "users",  label: { en: "Social Gatherings", hi: "सामाजिक आयोजन" } },
+    ],
+  },
+  stay: {
+    eyebrow: { en: "Stay & Dine", hi: "आवास और भोजन" },
+    title: { en: "Comfort for your guests", hi: "मेहमानों के लिए आराम" },
+    text: { en: "Description coming soon", hi: "जानकारी जल्द आ रही है" },
+    image: "",
+  },
+};
+
+// Sirf asli baatein. Khali = strip me sirf CTA dikhega.
+export const trust: { icon: "heart" | "star" | "smile"; label: L }[] = [];
+
 export const site = {
   name: "Asha Celebration",
   phone: "TODO_PHONE",
