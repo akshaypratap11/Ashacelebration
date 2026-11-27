@@ -21,7 +21,7 @@ export function TrustStrip({ locale }: { locale: Locale }) {
             })}
           </ul>
         )}
-        <Button href="/booking" className={trust.length === 0 ? "mx-auto" : "md:ml-auto"}>
+        <Button href="/plan-your-event" className={trust.length === 0 ? "mx-auto" : "md:ml-auto"}>
           <CalendarDays className="h-5 w-5" aria-hidden />
           {hi ? "अपना ख़ास दिन तय करें" : "Plan Your Special Day with Us"}
         </Button>

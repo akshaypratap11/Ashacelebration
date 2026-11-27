@@ -1,12 +1,27 @@
-import createMiddleware from "next-intl/middleware";
+import { type NextRequest } from "next/server";
+import createIntlMiddleware from "next-intl/middleware";
 import { routing } from "./i18n/routing";
+import { updateSession } from "./lib/supabase/middleware";
 
-export default createMiddleware(routing);
+const intlMiddleware = createIntlMiddleware(routing);
+
+export default async function middleware(request: NextRequest) {
+  const pathname = request.nextUrl.pathname;
+
+  // Handle admin routes with Supabase Auth & RLS middleware
+  if (pathname.startsWith("/admin")) {
+    return await updateSession(request);
+  }
+
+  // Handle public i18n routes
+  return intlMiddleware(request);
+}
 
 export const config = {
-  // Match all pathnames except for
-  // - … if they start with `/api`, `/_next` or `/_vercel`
-  // - … the ones containing a dot (e.g. `favicon.ico`)
-  // - … admin routes which are handled separately
-  matcher: ["/((?!api|_next|_vercel|.*\\..*|admin).*)"],
+  matcher: [
+    // Public routes (except api, _next, _vercel, static assets)
+    "/((?!api|_next|_vercel|.*\\..*).*)",
+    // Admin routes
+    "/admin/:path*",
+  ],
 };

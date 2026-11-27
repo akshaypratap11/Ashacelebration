@@ -1,12 +1,12 @@
 import React from "react";
+import Image from "next/image";
 import { Link } from "@/i18n/routing";
 import { setRequestLocale } from "next-intl/server";
 import { Button } from "@/components/ui/Button";
 import { GoldDivider } from "@/components/ui/GoldDivider";
-import { PlaceholderImage } from "@/components/ui/PlaceholderImage";
 import { Reveal } from "@/components/ui/Reveal";
-import { Calendar, Phone, ArrowLeft } from "lucide-react";
-import { worlds, site, pick, isPlaceholder, type Locale } from "@/data/site-content";
+import { Calendar, Phone, ArrowLeft, Bed, Check } from "lucide-react";
+import { worlds, site, rooms, pick, isPlaceholder, type Locale } from "@/data/site-content";
 
 interface PageProps {
   params: Promise<{ locale: string }>;
@@ -37,13 +37,24 @@ export default async function HotelPage({ params }: PageProps) {
 
         {/* Hero Showcase with Large Editorial Imagery */}
         <Reveal delay={0.1}>
-          <div className="relative">
-            <PlaceholderImage
-              label={pick(world.title, currentLocale)}
-              sublabel={isHi ? "अतिथियों एवं परिवार के लिए आवास" : "Guest Suites & Family Accommodations"}
-              aspectRatio="aspect-[16/9] sm:aspect-[21/9]"
-              className="shadow-sm"
+          <div className="relative h-[340px] sm:h-[460px] lg:h-[520px] w-full overflow-hidden rounded-[20px] border border-gold/30 bg-ivory-dark/40 shadow-sm">
+            <Image
+              src="/images/rooms/deluxe-suite-1.jpg"
+              alt={pick(world.title, currentLocale)}
+              fill
+              priority
+              sizes="(max-width: 1280px) 100vw, 1280px"
+              className="object-cover"
             />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+            <div className="absolute bottom-6 left-6 sm:bottom-10 sm:left-10 text-white max-w-xl">
+              <span className="text-eyebrow font-medium text-gold-light uppercase tracking-[0.22em] block mb-1">
+                {isHi ? "अतिथियों एवं परिवार के लिए आवास" : "Guest Suites & Family Accommodations"}
+              </span>
+              <h2 className="font-heading text-2xl sm:text-4xl font-normal tracking-tight text-white drop-shadow-sm">
+                {pick(world.title, currentLocale)}
+              </h2>
+            </div>
           </div>
         </Reveal>
 
@@ -78,19 +89,72 @@ export default async function HotelPage({ params }: PageProps) {
               </div>
             </Reveal>
 
-            {/* Photo Preview Placeholders */}
+            {/* Real Hotel Rooms & Photo Showcase */}
             <Reveal delay={0.3}>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
-                <PlaceholderImage
-                  label={isHi ? "गेस्ट सुइट कक्ष" : "Guest Suite Interior"}
-                  sublabel="Asha Celebration"
-                  aspectRatio="aspect-[16/10]"
-                />
-                <PlaceholderImage
-                  label={isHi ? "होटल लॉबी व लाउंज" : "Lobby & Reception Lounge"}
-                  sublabel="Asha Celebration"
-                  aspectRatio="aspect-[16/10]"
-                />
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  {rooms.map((room) => (
+                    <div
+                      key={room.slug}
+                      className="rounded-2xl border border-gold/30 bg-white overflow-hidden p-5 flex flex-col justify-between"
+                    >
+                      <div>
+                        <div className="relative h-48 w-full overflow-hidden rounded-xl bg-ivory-dark/30 mb-4">
+                          <Image
+                            src={room.image}
+                            alt={pick(room.name, currentLocale)}
+                            fill
+                            sizes="(max-width: 640px) 100vw, 350px"
+                            className="object-cover transition-transform duration-500 hover:scale-105"
+                          />
+                          <span className="absolute top-2.5 left-2.5 rounded-full bg-maroon/90 backdrop-blur-sm px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                            {pick(room.tag, currentLocale)}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-1.5 text-xs text-ink/70 mb-1">
+                          <Bed className="w-3.5 h-3.5 text-gold" />
+                          <span>{pick(room.bedType, currentLocale)}</span>
+                        </div>
+                        <h4 className="font-heading text-lg font-semibold text-ink">
+                          {pick(room.name, currentLocale)}
+                        </h4>
+                        <div className="mt-3 flex flex-wrap gap-1.5">
+                          {room.amenities.map((a, i) => (
+                            <span
+                              key={i}
+                              className="inline-flex items-center gap-1 text-[11px] bg-ivory px-2.5 py-1 rounded-full border border-black/5 text-ink/80"
+                            >
+                              <Check className="w-3 h-3 text-gold" />
+                              <span>{pick(a, currentLocale)}</span>
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Additional Ambience Gallery Showcase */}
+                <div className="grid grid-cols-2 gap-3 pt-2">
+                  <div className="relative h-36 rounded-xl overflow-hidden border border-black/10">
+                    <Image
+                      src="/images/rooms/deluxe-suite-2.webp"
+                      alt={isHi ? "डीलक्स कक्ष आंतरिक दृश्य" : "Deluxe Room Interior"}
+                      fill
+                      sizes="(max-width: 640px) 50vw, 250px"
+                      className="object-cover"
+                    />
+                  </div>
+                  <div className="relative h-36 rounded-xl overflow-hidden border border-black/10">
+                    <Image
+                      src="/images/rooms/hotel-interior.avif"
+                      alt={isHi ? "होटल लाउंज व आंतरिक सज्जा" : "Hotel Lounge & Decor"}
+                      fill
+                      sizes="(max-width: 640px) 50vw, 250px"
+                      className="object-cover"
+                    />
+                  </div>
+                </div>
               </div>
             </Reveal>
           </div>
@@ -124,7 +188,7 @@ export default async function HotelPage({ params }: PageProps) {
                   </Link>
 
                   {hasPhone && (
-                    <a href={`tel:${site.phone}`} className="block w-full">
+                    <a href={`tel:+91${site.phone.replace(/\D/g, "")}`} className="block w-full">
                       <Button variant="outline" size="default" className="w-full justify-center gap-2">
                         <Phone className="w-3.5 h-3.5 text-maroon" />
                         <span>{isHi ? "सीधे संपर्क करें" : "Call Front Desk"}</span>

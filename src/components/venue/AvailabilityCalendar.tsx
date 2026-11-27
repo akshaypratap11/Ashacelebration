@@ -30,7 +30,7 @@ export function AvailabilityCalendar({
 
   const todayKey = key(new Date());
 
-  // Fetch availability from /api/availability on month change
+  // Fetch availability from Supabase Edge Function on month change
   useEffect(() => {
     const controller = new AbortController();
     const monthStr = `${cursor.getFullYear()}-${String(
@@ -40,10 +40,22 @@ export function AvailabilityCalendar({
     setLoading(true);
     setFetchError(false);
 
+    const kind = v.slug === "marriage-lawn" ? "marriage_lawn" : "party_lawn";
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+    const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
+    if (!supabaseUrl || !anonKey) {
+      setLoading(false);
+      return;
+    }
+
     fetch(
-      `/api/availability?venue=${encodeURIComponent(v.slug)}&month=${monthStr}`,
+      `${supabaseUrl}/functions/v1/get-availability?kind=${kind}&month=${monthStr}`,
       {
         signal: controller.signal,
+        headers: {
+          apikey: anonKey,
+          Authorization: `Bearer ${anonKey}`,
+        },
       }
     )
       .then((res) => {
@@ -51,7 +63,12 @@ export function AvailabilityCalendar({
         return res.json();
       })
       .then((data) => {
-        setBooked(data.booked || {});
+        const rawBooked = data.booked || {};
+        const normalized: Record<string, Slot[]> = {};
+        for (const [d, slots] of Object.entries(rawBooked)) {
+          normalized[d] = (slots as string[]).map((s) => s.toUpperCase() as Slot);
+        }
+        setBooked(normalized);
         setLoading(false);
       })
       .catch((err) => {

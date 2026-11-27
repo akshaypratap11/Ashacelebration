@@ -17,7 +17,7 @@ export function FinalCTA({ locale }: { locale: Locale }) {
         </h2>
         <div className="mt-10 flex flex-wrap items-center justify-center gap-6">
           <Button
-            href="/booking"
+            href="/plan-your-event"
             className="!bg-gold !text-maroon-dark hover:!bg-gold-light font-medium"
           >
             {hi ? "तारीख़ देखें" : "Check Dates"}

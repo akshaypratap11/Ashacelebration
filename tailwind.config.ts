@@ -1,4 +1,5 @@
 import type { Config } from "tailwindcss";
+import tailwindcssAnimate from "tailwindcss-animate";
 
 const config: Config = {
   darkMode: ["class"],
@@ -75,6 +76,7 @@ const config: Config = {
         },
       },
       fontFamily: {
+        cinzel: ["var(--font-cinzel)", "Cinzel", "serif"],
         heading: ["var(--font-heading)", "Cormorant Garamond", "Georgia", "serif"],
         body: ["var(--font-body)", "DM Sans", "-apple-system", "sans-serif"],
         hindi: ["var(--font-hindi)", "Tiro Devanagari Hindi", "serif"],
@@ -126,7 +128,7 @@ const config: Config = {
       },
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [tailwindcssAnimate],
 };
 
 export default config;

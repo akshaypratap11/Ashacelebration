@@ -1,4 +1,4 @@
-import { Cormorant_Garamond, DM_Sans, Tiro_Devanagari_Hindi } from "next/font/google";
+import { Cormorant_Garamond, DM_Sans, Tiro_Devanagari_Hindi, Cinzel } from "next/font/google";
 
 export const cormorant = Cormorant_Garamond({
   subsets: ["latin"],
@@ -6,6 +6,13 @@ export const cormorant = Cormorant_Garamond({
   style: ["normal", "italic"],
   display: "swap",
   variable: "--font-heading",
+});
+
+export const cinzel = Cinzel({
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
+  display: "swap",
+  variable: "--font-cinzel",
 });
 
 export const dmSans = DM_Sans({

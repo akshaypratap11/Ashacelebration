@@ -15,9 +15,8 @@ export const hasRealContent = (l?: L, locale?: Locale): boolean => {
 
 export const nav = [
   { href: "/",             label: { en: "Home", hi: "होम" } },
-  { href: "/marriage-lawn", label: { en: "Marriage Lawn", hi: "मैरिज लॉन" } },
-  { href: "/party-lawn",    label: { en: "Party Lawn", hi: "पार्टी लॉन" } },
-  { href: "/hotel",         label: { en: "Hotel", hi: "होटल" } },
+  { href: "/marriage-lawn", label: { en: "Celebration Lawns", hi: "मैरिज व पार्टी लॉन" } },
+  { href: "/hotel",         label: { en: "Hotel Booking", hi: "होटल बुकिंग" } },
   { href: "/gallery",       label: { en: "Gallery", hi: "गैलरी" } },
   { href: "/contact",       label: { en: "Contact", hi: "संपर्क" } },
 ];
@@ -55,14 +54,60 @@ export const trust: { icon: "heart" | "star" | "smile"; label: L }[] = [];
 
 export const site = {
   name: "Asha Celebration",
-  phone: "TODO_PHONE",
-  whatsapp: "TODO_PHONE",
+  phone: "6388859229",
+  whatsapp: "916388859229",
   email: "TODO_EMAIL",
   address: "TODO_ADDRESS",
   city: "TODO_CITY",
+  mapUrl: "https://goo.gl/maps/PuCsHFLiiREdGjKG6?g_st=ac",
   heroVideo: "" as string,   // e.g. "/videos/hero.mp4"
   heroPoster: "" as string,  // e.g. "/images/hero/poster.jpg"
+  responseTime: {
+    en: "We connect within 2–4 business hours",
+    hi: "हम 2 से 4 कार्य घंटों के भीतर संपर्क करते हैं",
+  },
 };
+
+export const rooms = [
+  {
+    slug: "deluxe-suite",
+    name: { en: "Deluxe Guest Room", hi: "डीलक्स अतिथि कक्ष" },
+    tag: { en: "Popular for Guests", hi: "मेहमानों के लिए उपयुक्त" },
+    bedType: { en: "King Bed", hi: "किंग साइज बेड" },
+    image: "/images/rooms/deluxe-suite-1.jpg",
+    gallery: [
+      "/images/rooms/deluxe-suite-1.jpg",
+      "/images/rooms/deluxe-suite-2.webp",
+      "/images/rooms/hotel-room-3.jpeg",
+    ],
+    maxAdults: 2,
+    maxChildren: 1,
+    amenities: [
+      { en: "Air Conditioned", hi: "एसी युक्त" },
+      { en: "Attached Washroom", hi: "अटैच्ड बाथरूम" },
+      { en: "LED TV & WiFi", hi: "टीवी व वाईफाई" },
+    ],
+  },
+  {
+    slug: "bridal-suite",
+    name: { en: "Bridal / Family Suite", hi: "वधु एवं पारिवारिक सुइट" },
+    tag: { en: "Dedicated Dressing Area", hi: "तैयार होने हेतु विशेष व्यवस्था" },
+    bedType: { en: "Spacious Suite", hi: "विशाल सुइट" },
+    image: "/images/rooms/bridal-suite-1.jpg",
+    gallery: [
+      "/images/rooms/bridal-suite-1.jpg",
+      "/images/rooms/bridal-suite-2.jpeg",
+      "/images/rooms/hotel-interior.avif",
+    ],
+    maxAdults: 4,
+    maxChildren: 2,
+    amenities: [
+      { en: "Full-Length Mirror", hi: "ड्रेसिंग आईना" },
+      { en: "Lounge Seating", hi: "सिटिंग सोफा" },
+      { en: "24/7 Room Service", hi: "24 घंटे सर्विस" },
+    ],
+  },
+];
 
 export const hero = {
   eyebrow: { en: "Weddings · Celebrations · Stay", hi: "विवाह · समारोह · आवास" },
@@ -92,7 +137,7 @@ export const worlds = [
     slug: "hotel",
     title: { en: "Hotel & Rooms", hi: "होटल और कमरे" },
     text: { en: "Description coming soon", hi: "जानकारी जल्द आ रही है" },
-    image: "" as string,
+    image: "/images/rooms/deluxe-suite-1.jpg",
   },
 ];
 
@@ -102,13 +147,14 @@ export const stats: { value: number; suffix?: string; label: L }[] = [];
 // Sirf asli reviews. Khali array = section hide.
 export const testimonials: { quote: L; name: string; event: L }[] = [];
 
-// Moments strip (photos aane par image bharo)
+// Moments strip with authentic celebration photos
 export const moments = [
-  { label: { en: "The Mandap", hi: "मंडप" }, image: "" },
-  { label: { en: "Baraat Entry", hi: "बारात" }, image: "" },
-  { label: { en: "Dining", hi: "भोजन" }, image: "" },
-  { label: { en: "Decor", hi: "सजावट" }, image: "" },
-  { label: { en: "Stay", hi: "आवास" }, image: "" },
+  { label: { en: "The Mandap", hi: "मंडप" }, image: "/images/moments/mandap.jpg" },
+  { label: { en: "Baraat Entry", hi: "बारात" }, image: "/images/moments/arrival.jpg" },
+  { label: { en: "Haldi Ceremony", hi: "हल्दी समारोह" }, image: "/images/occasions/haldi.jpg" },
+  { label: { en: "Dining", hi: "भोजन" }, image: "/images/moments/dining.jpg" },
+  { label: { en: "Decor", hi: "सजावट" }, image: "/images/gallery/decor-1.jpg" },
+  { label: { en: "Stay", hi: "आवास" }, image: "/images/rooms/deluxe-suite-1.jpg" },
 ];
 
 export const PREVIEW = process.env.NEXT_PUBLIC_PREVIEW === "1";
@@ -148,7 +194,28 @@ export const venues: Record<Venue["slug"], Venue> = {
       { title: { en: "Feature coming soon", hi: "जल्द आ रहा है" }, text: soon, placeholder: true },
       { title: { en: "Feature coming soon", hi: "जल्द आ रहा है" }, text: soon, placeholder: true },
     ],
-    gallery: [], // client ki real photos aane par bharo
+    gallery: [
+      {
+        src: "/images/venues/marriage-lawn.jpg",
+        alt: { en: "Grand Marriage Lawn", hi: "विशाल विवाह लॉन" },
+        category: "decor",
+      },
+      {
+        src: "/images/gallery/mandap-1.jpg",
+        alt: { en: "Royal Mandap Setup", hi: "शाही मंडप व्यवस्था" },
+        category: "decor",
+      },
+      {
+        src: "/images/gallery/stage-1.jpg",
+        alt: { en: "Elevated Couple Stage", hi: "सुसज्जित वर-वधू मंच" },
+        category: "stage",
+      },
+      {
+        src: "/images/gallery/dining-1.jpg",
+        alt: { en: "Banquet Dining Pavilion", hi: "विस्तृत भोजन क्षेत्र" },
+        category: "dining",
+      },
+    ],
     packages: [
       { name: { en: "Package 1", hi: "पैकेज 1" }, price: "₹ XX,XXX", unit: { en: "per plate", hi: "प्रति प्लेट" }, inclusions: [soon], placeholder: true },
       { name: { en: "Package 2", hi: "पैकेज 2" }, price: "₹ XX,XXX", unit: { en: "per plate", hi: "प्रति प्लेट" }, inclusions: [soon], highlight: true, placeholder: true },
@@ -177,7 +244,23 @@ export const venues: Record<Venue["slug"], Venue> = {
       { title: { en: "Feature coming soon", hi: "जल्द आ रहा है" }, text: soon, placeholder: true },
       { title: { en: "Feature coming soon", hi: "जल्द आ रहा है" }, text: soon, placeholder: true },
     ],
-    gallery: [],
+    gallery: [
+      {
+        src: "/images/venues/party-lawn.jpg",
+        alt: { en: "Party Lawn Evening Celebration", hi: "पार्टी लॉन संध्या उत्सव" },
+        category: "decor",
+      },
+      {
+        src: "/images/occasions/haldi.jpg",
+        alt: { en: "Haldi & Sangeet Celebration", hi: "हल्दी एवं संगीत समारोह" },
+        category: "events",
+      },
+      {
+        src: "/images/gallery/stage-1.jpg",
+        alt: { en: "Ambient Stage Lighting", hi: "सुंदर स्टेज लाइटिंग" },
+        category: "stage",
+      },
+    ],
     packages: [
       { name: { en: "Package 1", hi: "पैकेज 1" }, price: "₹ XX,XXX", unit: { en: "per event", hi: "प्रति इवेंट" }, inclusions: [soon], placeholder: true },
       { name: { en: "Package 2", hi: "पैकेज 2" }, price: "₹ XX,XXX", unit: { en: "per event", hi: "प्रति इवेंट" }, inclusions: [soon], placeholder: true },

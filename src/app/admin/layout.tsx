@@ -1,28 +1,46 @@
-"use client";
+import React from "react";
+import type { Metadata } from "next";
+import { StaffProvider } from "@/lib/auth/StaffContext";
+import { AdminLayoutClient } from "@/components/admin/AdminLayoutClient";
+import { cormorant, dmSans } from "@/app/fonts";
+import "@/app/globals.css";
 
-import React, { useState } from "react";
-import { AdminSidebar } from "@/components/admin/AdminSidebar";
-import { OfflineBookingModal } from "@/components/admin/OfflineBookingModal";
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Staff Portal | Asha Celebration",
+  description: "Staff management dashboard for booking requests and scheduling.",
+  robots: {
+    index: false,
+    follow: false,
+  },
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icon.png", type: "image/png", sizes: "512x512" },
+    ],
+    apple: [
+      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
+  },
+};
 
 export default function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const [offlineModalOpen, setOfflineModalOpen] = useState(false);
-
   return (
-    <div className="min-h-screen bg-[#F5EFE6] text-ink-900 flex flex-col md:flex-row">
-      <AdminSidebar onOpenOfflineModal={() => setOfflineModalOpen(true)} />
-
-      <main className="flex-1 p-6 md:p-10 max-w-7xl mx-auto w-full overflow-y-auto">
-        {children}
-      </main>
-
-      <OfflineBookingModal
-        isOpen={offlineModalOpen}
-        onClose={() => setOfflineModalOpen(false)}
-      />
-    </div>
+    <html
+      lang="en"
+      className={`scroll-smooth ${cormorant.variable} ${dmSans.variable}`}
+    >
+      <body className="min-h-screen flex flex-col bg-[#FAF5EC] text-ink antialiased selection:bg-[#EFE0BE] selection:text-[#3e0c16]">
+        <StaffProvider>
+          <AdminLayoutClient>{children}</AdminLayoutClient>
+        </StaffProvider>
+      </body>
+    </html>
   );
 }

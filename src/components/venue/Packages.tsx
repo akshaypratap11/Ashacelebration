@@ -37,7 +37,7 @@ export function Packages({ v, locale }: { v: Venue; locale: Locale }) {
                     </li>
                   ))}
                 </ul>
-                <Button href="/booking" variant={p.highlight ? "light" : "dark"} className="mt-8">
+                <Button href="/plan-your-event" variant={p.highlight ? "light" : "dark"} className="mt-8">
                   {hi ? "यह चुनें" : "Select"}
                 </Button>
               </article>

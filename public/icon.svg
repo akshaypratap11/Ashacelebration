@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <!-- Deep Royal Maroon Velvet Gradient -->
+    <radialGradient id="velvetBg" cx="45%" cy="38%" r="68%">
+      <stop offset="0%" stop-color="#581322" />
+      <stop offset="50%" stop-color="#3e0c16" />
+      <stop offset="90%" stop-color="#20040a" />
+      <stop offset="100%" stop-color="#150206" />
+    </radialGradient>
+
+    <!-- Metallic Royal Gold Gradient for Border & Crown Stroke -->
+    <linearGradient id="royalGold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff1c4" />
+      <stop offset="20%" stop-color="#f3cb69" />
+      <stop offset="55%" stop-color="#b8893b" />
+      <stop offset="85%" stop-color="#8f6220" />
+      <stop offset="100%" stop-color="#6d4710" />
+    </linearGradient>
+
+    <!-- Warm Golden Inner Fill for Crown -->
+    <linearGradient id="crownFill" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fff3cc" stop-opacity="0.55" />
+      <stop offset="40%" stop-color="#e5b958" stop-opacity="0.40" />
+      <stop offset="100%" stop-color="#a37424" stop-opacity="0.35" />
+    </linearGradient>
+
+    <!-- Pearlescent Shimmer for Jewels -->
+    <radialGradient id="jewelShine" cx="35%" cy="35%" r="65%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="45%" stop-color="#fff1c4" />
+      <stop offset="100%" stop-color="#c8963e" />
+    </radialGradient>
+
+    <filter id="subtleGlow" x="-15%" y="-15%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000000" flood-opacity="0.5" />
+    </filter>
+  </defs>
+
+  <!-- Outer Luxurious Medallion (radius 236 to leave 20px safe breathing room) -->
+  <circle cx="256" cy="256" r="236" fill="url(#velvetBg)" stroke="url(#royalGold)" stroke-width="13" />
+
+  <!-- Inner Filigree Ring with micro-beading -->
+  <circle cx="256" cy="256" r="214" fill="none" stroke="url(#royalGold)" stroke-width="2.5" stroke-dasharray="7 4" stroke-opacity="0.8" />
+
+  <!-- Centered Royal Crown Crest -->
+  <!-- Center: 256. Viewbox center is (12, 12). Scale 16.2. Translate = 256 - 12*16.2 = 61.6 -->
+  <g transform="translate(61.6, 61.6) scale(16.2)" filter="url(#subtleGlow)">
+    <!-- Main Crown Body -->
+    <path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"
+          fill="url(#crownFill)"
+          stroke="url(#royalGold)"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round" />
+    <!-- Crown Base Band -->
+    <path d="M5 21h14"
+          stroke="url(#royalGold)"
+          stroke-width="2.4"
+          stroke-linecap="round" />
+  </g>
+
+  <!-- Crown Apex Pearls -->
+  <!-- Center apex: (256, 61.6 + 3.266*16.2) = (256, 114.5) -->
+  <circle cx="256" cy="114.5" r="12" fill="url(#jewelShine)" stroke="#9e7025" stroke-width="2.5" />
+  <!-- Left apex: (61.6 + 2.02*16.2, 61.6 + 6.02*16.2) = (94.3, 159.1) -->
+  <circle cx="94.3" cy="159.1" r="9.5" fill="url(#jewelShine)" stroke="#9e7025" stroke-width="2" />
+  <!-- Right apex: (61.6 + 21.98*16.2, 61.6 + 6.02*16.2) = (417.7, 159.1) -->
+  <circle cx="417.7" cy="159.1" r="9.5" fill="url(#jewelShine)" stroke="#9e7025" stroke-width="2" />
+
+  <!-- Base Headband Jewels: y = 61.6 + 21*16.2 = 401.8 -->
+  <circle cx="170" cy="401.8" r="6" fill="url(#jewelShine)" />
+  <circle cx="213" cy="401.8" r="7" fill="url(#jewelShine)" stroke="#9e7025" stroke-width="1.5" />
+  <circle cx="256" cy="401.8" r="9" fill="url(#jewelShine)" stroke="#9e7025" stroke-width="2" />
+  <circle cx="299" cy="401.8" r="7" fill="url(#jewelShine)" stroke="#9e7025" stroke-width="1.5" />
+  <circle cx="342" cy="401.8" r="6" fill="url(#jewelShine)" />
+</svg>

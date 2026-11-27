@@ -1,283 +1,488 @@
 "use client";
 
-import React, { useState, useTransition } from "react";
-import { useLocale } from "next-intl";
-import { SectionHeading } from "@/components/ui/SectionHeading";
-import { Button } from "@/components/ui/Button";
-import { GoldDivider } from "@/components/ui/GoldDivider";
-import { MapPin, Phone, Mail, Send, CheckCircle2 } from "lucide-react";
-import { submitInquiryAction } from "@/app/actions/booking";
-import { site, isPlaceholder } from "@/data/site-content";
+import { useState } from "react";
+import Image from "next/image";
+import { Link } from "@/i18n/routing";
+import {
+  MapPin,
+  Phone,
+  Mail,
+  Clock,
+  ArrowUpRight,
+  CheckCircle2,
+  AlertCircle,
+  Loader2,
+} from "lucide-react";
+import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
+import { site, type Locale } from "@/content/site";
+import { ENQUIRY_INTERESTS, EVENT_TYPES } from "@/lib/enquiry-schema";
+import { trackEvent } from "@/lib/analytics";
 
-export function ContactSection() {
-  const locale = useLocale() as "en" | "hi";
-  const isHi = locale === "hi";
+interface ContactSectionProps {
+  locale?: Locale;
+}
 
-  const [isPending, startTransition] = useTransition();
-  const [submitted, setSubmitted] = useState(false);
-  const [errorMsg, setErrorMsg] = useState("");
+export function ContactSection({ locale = "en" }: ContactSectionProps) {
+  const hi = locale === "hi";
 
-  const hasPhone = !isPlaceholder(site.phone);
-  const hasWhatsapp = !isPlaceholder(site.whatsapp);
-  const hasAddress = !isPlaceholder(site.address);
-  const hasEmail = !isPlaceholder(site.email);
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [interest, setInterest] = useState("marriage-lawn");
+  const [eventType, setEventType] = useState("");
+  const [eventDate, setEventDate] = useState("");
+  const [guests, setGuests] = useState("");
+  const [message, setMessage] = useState("");
+  const [honeypot, setHoneypot] = useState("");
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [status, setStatus] = useState<"idle" | "submitting" | "success" | "error" | "rate_limited">("idle");
+  const [refNumber, setRefNumber] = useState<string>("");
+
+  const validate = () => {
+    const errs: Record<string, string> = {};
+    if (!name.trim() || name.trim().length < 2) {
+      errs.name = hi ? "कृपया अपना नाम लिखें (कम से कम 2 अक्षर)" : "Please enter your name (min 2 chars)";
+    }
+    if (!/^[6-9]\d{9}$/.test(phone.trim())) {
+      errs.phone = hi
+        ? "मान्य 10-अंकों का मोबाइल नंबर दर्ज करें (6-9 से शुरू)"
+        : "Enter a valid 10-digit Indian mobile number";
+    }
+    setErrors(errs);
+    return Object.keys(errs).length === 0;
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const form = e.currentTarget;
-    const formData = new FormData(form);
+    if (honeypot) return; // Silent bot discard
+    if (!validate()) return;
 
-    const payload = {
-      name: formData.get("name") as string,
-      phone: formData.get("phone") as string,
-      email: (formData.get("email") as string) || undefined,
-      eventType: formData.get("eventType") as string,
-      preferredDate: (formData.get("preferredDate") as string) || undefined,
-      estimatedGuests: Number(formData.get("estimatedGuests")) || undefined,
-      selectedVenueSlug: (formData.get("selectedVenueSlug") as string) || undefined,
-      message: (formData.get("message") as string) || undefined,
-    };
+    setStatus("submitting");
+    trackEvent("enquiry_submit", { interest, eventType, source: "contact_section" });
 
-    startTransition(async () => {
-      setErrorMsg("");
-      const res = await submitInquiryAction(payload);
-      if (res.success) {
-        setSubmitted(true);
-        form.reset();
-      } else {
-        setErrorMsg(res.error || (isHi ? "पूछताछ दर्ज करने में असमर्थ। कृपया पुनः प्रयास करें।" : "Failed to submit inquiry. Please try again."));
+    try {
+      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
+      const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
+      if (!supabaseUrl || !anonKey) {
+        throw new Error("Missing Supabase configuration");
       }
-    });
+
+      const mappedKind =
+        interest === "hotel"
+          ? "hotel"
+          : interest === "party-lawn" || interest === "party_lawn"
+          ? "party_lawn"
+          : "marriage_lawn";
+
+      const payload: Record<string, unknown> = {
+        kind: mappedKind,
+        name: name.trim(),
+        phone: phone.trim(),
+        locale,
+        message: message.trim() || undefined,
+        website: honeypot || undefined,
+      };
+
+      if (mappedKind === "marriage_lawn" || mappedKind === "party_lawn") {
+        payload.eventType = eventType || (mappedKind === "marriage_lawn" ? "Wedding" : "Other");
+        payload.dateFlexible = !eventDate;
+        if (eventDate) {
+          payload.eventDate = eventDate;
+          payload.slot = "full_day";
+        }
+        if (guests) {
+          payload.guests = Number(guests);
+        }
+      } else {
+        const today = new Date().toISOString().slice(0, 10);
+        const tomorrow = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+        payload.checkIn = eventDate || today;
+        payload.checkOut = tomorrow > (payload.checkIn as string) ? tomorrow : new Date(new Date(payload.checkIn as string).getTime() + 86400000).toISOString().slice(0, 10);
+        payload.adults = 2;
+        payload.children = 0;
+        payload.rooms = 1;
+      }
+
+      const res = await fetch(`${supabaseUrl}/functions/v1/submit-request`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: anonKey,
+          Authorization: `Bearer ${anonKey}`,
+        },
+        body: JSON.stringify(payload),
+      });
+
+      if (res.status === 429) {
+        setStatus("rate_limited");
+        trackEvent("enquiry_error", { reason: "rate_limited" });
+        return;
+      }
+
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        if (data.errors) {
+          const formatted: Record<string, string> = {};
+          for (const [k, v] of Object.entries(data.errors)) {
+            formatted[k] = Array.isArray(v) ? (v[0] as string) : String(v);
+          }
+          setErrors(formatted);
+          setStatus("idle");
+          return;
+        }
+        setStatus("error");
+        trackEvent("enquiry_error", { reason: "server_error" });
+        return;
+      }
+
+      const data = await res.json();
+      setRefNumber(data.ref || `AC-${Math.random().toString(36).substring(2, 8).toUpperCase()}`);
+      setStatus("success");
+      trackEvent("enquiry_success", { ref: data.ref });
+    } catch {
+      setStatus("error");
+      trackEvent("enquiry_error", { reason: "network_error" });
+    }
   };
 
   return (
-    <section className="py-20 sm:py-32 bg-ivory text-ink">
-      <div className="max-w-editorial mx-auto px-4 sm:px-6 lg:px-8 space-y-14">
-        {/* Section Heading */}
-        <SectionHeading
-          eyebrow={isHi ? "संपर्क एवं पूछताछ" : "Concierge & Inquiries"}
-          title={isHi ? "हमसे संपर्क" : "Plan Your Royal"}
-          italicAccent={isHi ? "करें" : "Celebration"}
-          intro={
-            isHi
-              ? "मैरिज लॉन, पार्टी लॉन अथवा होटल कमरों के संबंध में हमारे विशेष परामर्शदाता से संपर्क करें।"
-              : "Inquire about dates, venue layouts, or guest accommodations with our dedicated wedding concierge."
-          }
-          align="center"
-        />
+    <section id="contact" className="mx-auto max-w-[1280px] px-5 sm:px-8 py-20 sm:py-28" aria-label="Contact and Enquiries">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        {/* Left Column: Direct Contact & Static Map Placeholder */}
+        <div className="lg:col-span-5 space-y-8">
+          <div>
+            <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.25em] text-[#b8893b]">
+              <span className="h-px w-6 bg-[#b8893b]" />
+              <span>{hi ? "सीधा संपर्क" : "Get In Touch"}</span>
+            </p>
+            <h2 className="mt-3 font-serif text-[clamp(2rem,4vw,3.2rem)] font-semibold text-ink leading-tight">
+              {hi ? "हमसे संपर्क करें या पधारें" : "Connect With Our Management"}
+            </h2>
+            <p className="mt-3 text-sm sm:text-base text-ink/75 leading-relaxed">
+              {hi
+                ? "तारीख की उपलब्धता, पैकेज और व्यक्तिगत मुआयने के लिए फोन, व्हाट्सएप या फॉर्म द्वारा संपर्क करें।"
+                : "Inquire about date availability, view package inclusions, or schedule your personal walkthrough."}
+            </p>
+          </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
-          {/* Left Column: Direct Inquiries Details (only show real data!) */}
-          <div className="lg:col-span-5 space-y-6">
-            <div className="border border-gold/30 bg-ivory-dark/30 rounded-[2px] p-6 sm:p-8 space-y-6">
+          {/* Contact Details List */}
+          <div className="space-y-4 text-sm text-ink/85">
+            <a
+              href={site.mapUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-start gap-3.5 group cursor-pointer hover:opacity-90 transition"
+            >
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#FAF5EC] border border-black/10 text-[#3e0c16] group-hover:bg-[#3e0c16] group-hover:text-white transition-colors">
+                <MapPin className="h-5 w-5" />
+              </span>
               <div>
-                <span className="text-eyebrow font-medium text-gold uppercase tracking-[0.22em] block">
-                  {site.name}
+                <span className="block text-xs font-semibold uppercase tracking-wider text-ink/60">
+                  {hi ? "पता (गूगल मैप्स)" : "Address (Google Maps)"}
                 </span>
-                <h3 className="text-h3 font-heading font-normal text-ink mt-1">
-                  {isHi ? "कार्यालय एवं परामर्श" : "Venue Concierge Desk"}
-                </h3>
+                <span className="text-ink font-medium leading-relaxed group-hover:text-[#3e0c16] transition-colors">
+                  {site.address[locale]}, {site.city[locale]}
+                </span>
               </div>
+            </a>
 
-              <GoldDivider className="justify-start opacity-60" />
-
-              <div className="space-y-4 text-sm text-ink/80 font-light">
-                {hasAddress && (
-                  <div className="flex items-start gap-3">
-                    <MapPin className="w-4 h-4 text-gold shrink-0 mt-1" />
-                    <div>
-                      <div className="font-medium text-xs uppercase tracking-wider text-gold mb-0.5">
-                        {isHi ? "स्थान" : "Address"}
-                      </div>
-                      <p>{site.address}{!isPlaceholder(site.city) ? `, ${site.city}` : ""}</p>
-                    </div>
-                  </div>
-                )}
-
-                {hasPhone && (
-                  <div className="flex items-start gap-3">
-                    <Phone className="w-4 h-4 text-gold shrink-0 mt-1" />
-                    <div>
-                      <div className="font-medium text-xs uppercase tracking-wider text-gold mb-0.5">
-                        {isHi ? "दूरभाष" : "Phone"}
-                      </div>
-                      <a href={`tel:${site.phone}`} className="hover:text-maroon transition-colors">
-                        {site.phone}
-                      </a>
-                    </div>
-                  </div>
-                )}
-
-                {hasEmail && (
-                  <div className="flex items-start gap-3">
-                    <Mail className="w-4 h-4 text-gold shrink-0 mt-1" />
-                    <div>
-                      <div className="font-medium text-xs uppercase tracking-wider text-gold mb-0.5">
-                        {isHi ? "ईमेल" : "Email"}
-                      </div>
-                      <a href={`mailto:${site.email}`} className="hover:text-maroon transition-colors">
-                        {site.email}
-                      </a>
-                    </div>
-                  </div>
-                )}
-
-                {!hasAddress && !hasPhone && !hasEmail && (
-                  <div className="text-xs text-ink/70 leading-relaxed font-light">
-                    <p>
-                      {isHi
-                        ? "हमारी टीम सभी ऑनलाइन पूछताछ का 24 घंटे के भीतर उत्तर देती है। कृपया अपनी आवश्यकताएं नीचे दिए गए फॉर्म में साझा करें।"
-                        : "Our dedicated concierge responds to all online inquiries within 24 hours. Please share your event preferences in the inquiry form."}
-                    </p>
-                  </div>
-                )}
+            <div className="flex items-start gap-3.5">
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#FAF5EC] border border-black/10 text-[#3e0c16]">
+                <Clock className="h-5 w-5" />
+              </span>
+              <div>
+                <span className="block text-xs font-semibold uppercase tracking-wider text-ink/60">
+                  {hi ? "कार्यालय समय" : "Visiting Hours"}
+                </span>
+                <span className="text-ink font-medium">{site.openingHours[locale]}</span>
               </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <a
+                href={`tel:+91${site.phone.replace(/[^0-9]/g, "")}`}
+                onClick={() => trackEvent("call_click")}
+                className="inline-flex items-center gap-2 rounded-full border border-black/15 bg-white px-5 py-2.5 text-xs font-semibold text-ink transition hover:bg-[#FAF5EC]"
+              >
+                <Phone className="h-4 w-4 text-[#3e0c16]" />
+                <span>{hi ? "कॉल करें" : "Call Directly"}</span>
+              </a>
+
+              <a
+                href={`https://wa.me/${site.whatsapp.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(
+                  "Namaste Asha Celebration, I would like to inquire about venue availability."
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackEvent("whatsapp_click")}
+                className="inline-flex items-center gap-2 rounded-full bg-[#25D366] px-5 py-2.5 text-xs font-semibold text-white transition hover:opacity-95"
+              >
+                <WhatsAppIcon className="h-4 w-4" size={18} />
+                <span>{hi ? "व्हाट्सएप" : "WhatsApp"}</span>
+              </a>
             </div>
           </div>
 
-          {/* Right Column: Inquiry Form */}
-          <div className="lg:col-span-7">
-            <div className="border border-gold/30 bg-ivory-dark/30 rounded-[2px] p-6 sm:p-10">
-              {submitted ? (
-                <div className="text-center py-10 space-y-4">
-                  <CheckCircle2 className="w-12 h-12 text-forest mx-auto" />
-                  <h3 className="text-h3 font-heading font-normal text-ink">
-                    {isHi ? "पूछताछ सफलतापूर्वक प्राप्त हुई" : "Inquiry Received with Warmth"}
-                  </h3>
-                  <p className="text-small font-light text-ink/75 max-w-md mx-auto leading-relaxed">
-                    {isHi
-                      ? "धन्यवाद। हमारे उत्सव परामर्शदाता शीघ्र ही आपसे संपर्क करेंगे।"
-                      : "Thank you. Our celebration concierge has received your request and will reach out to you shortly."}
-                  </p>
-                  <Button
-                    onClick={() => setSubmitted(false)}
-                    variant="outline"
-                    size="sm"
-                    className="mt-4"
-                  >
-                    {isHi ? "एक और संदेश भेजें" : "Submit Another Inquiry"}
-                  </Button>
+          {/* Static Map Image Placeholder (Avoids heavy scripts per PRD Section 5.13) */}
+          <div className="overflow-hidden rounded-[24px] border border-black/10 bg-[#FAF5EC] relative h-48 sm:h-56">
+            <Image
+              src="/images/map-preview.jpg"
+              alt="Map Location"
+              fill
+              className="object-cover opacity-80"
+            />
+            <div className="absolute inset-0 bg-black/20 flex items-center justify-center">
+              <a
+                href={site.mapUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 rounded-full bg-white/95 px-5 py-2.5 text-xs font-semibold text-ink shadow-none border border-black/15 hover:bg-white transition"
+              >
+                <MapPin className="h-3.5 w-3.5 text-[#3e0c16]" />
+                <span>{hi ? "गूगल मैप्स में खोलें" : "Open in Google Maps"}</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </a>
+            </div>
+          </div>
+        </div>
+
+        {/* Right Column: Enquiry Form */}
+        <div className="lg:col-span-7 rounded-[28px] border border-black/10 bg-white p-7 sm:p-10">
+          {status === "success" ? (
+            <div className="space-y-6 py-12 text-center animate-in fade-in duration-300">
+              <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-[#3e0c16]/10 text-[#3e0c16]">
+                <CheckCircle2 className="h-9 w-9" />
+              </div>
+              <h3 className="font-serif text-2xl sm:text-3xl font-semibold text-ink">
+                {hi ? "पूछताछ सफलतापूर्वक प्राप्त हुई" : "Enquiry Received With Thanks"}
+              </h3>
+              <p className="text-sm text-ink/75 max-w-md mx-auto leading-relaxed">
+                {hi
+                  ? "हमारा प्रबंधन दल शीघ्र ही आपसे संपर्क करेगा। आपका संदर्भ कोड:"
+                  : "Our venue team will connect with you promptly. Your reference code:"}
+              </p>
+              <div className="rounded-xl border border-[#b8893b]/30 bg-[#FAF5EC] p-4 font-mono text-xl font-bold text-[#3e0c16] tracking-wider max-w-xs mx-auto">
+                {refNumber}
+              </div>
+
+              <div className="pt-4 flex flex-col sm:flex-row justify-center gap-3 max-w-md mx-auto">
+                <a
+                  href={`https://wa.me/${site.whatsapp.replace(/[^0-9]/g, "")}?text=${encodeURIComponent(
+                    `Namaste Asha Celebration, my enquiry reference is ${refNumber}.`
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex-1 flex items-center justify-center gap-2 rounded-full bg-[#25D366] px-6 py-3.5 text-sm font-semibold text-white transition hover:opacity-95"
+                >
+                  <WhatsAppIcon className="h-4 w-4" size={20} />
+                  <span>{hi ? "व्हाट्सएप पर तुरंत पुष्टि करें" : "Confirm on WhatsApp"}</span>
+                </a>
+
+                <Link
+                  href={`/track?ref=${encodeURIComponent(refNumber)}&phone=${encodeURIComponent(phone.slice(-4))}`}
+                  className="flex-1 flex items-center justify-center gap-2 rounded-full border border-black/15 bg-white px-6 py-3.5 text-sm font-semibold text-ink transition hover:bg-black/5"
+                >
+                  <span>{hi ? "अनुरोध ट्रैक करें" : "Track Request"}</span>
+                  <ArrowUpRight className="h-4 w-4" />
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+              <div>
+                <h3 className="font-serif text-2xl font-semibold text-ink">
+                  {hi ? "ऑनलाइन पूछताछ फॉर्म" : "Send Event Enquiry"}
+                </h3>
+                <p className="text-xs text-ink/65 mt-1">
+                  {hi
+                    ? "कोई ऑनलाइन भुगतान नहीं। हमारा दल तुरंत आपसे संपर्क करेगा।"
+                    : "Zero booking payments required. Our manager connects directly."}
+                </p>
+              </div>
+
+              {status === "rate_limited" && (
+                <div className="flex items-center gap-2 rounded-xl border border-amber-500/30 bg-amber-50 p-4 text-xs text-amber-900">
+                  <AlertCircle className="h-4 w-4 shrink-0 text-amber-600" />
+                  <span>
+                    {hi
+                      ? "कृपया कुछ मिनट प्रतीक्षा करें और फिर पुनः प्रयास करें।"
+                      : "Too many submissions. Please wait a few minutes and try again."}
+                  </span>
                 </div>
-              ) : (
-                <form onSubmit={handleSubmit} className="space-y-4">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-[11px] font-medium uppercase tracking-[0.14em] text-gold mb-1">
-                        {isHi ? "आपका नाम *" : "Your Full Name *"}
-                      </label>
-                      <input
-                        type="text"
-                        name="name"
-                        required
-                        className="w-full h-11 px-3.5 text-xs rounded-[2px] border border-gold/30 bg-ivory text-ink focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold"
-                        placeholder={isHi ? "नाम दर्ज करें" : "e.g. Priya Sharma"}
-                      />
-                    </div>
+              )}
 
-                    <div>
-                      <label className="block text-[11px] font-medium uppercase tracking-[0.14em] text-gold mb-1">
-                        {isHi ? "फोन नंबर *" : "Phone Number *"}
-                      </label>
-                      <input
-                        type="tel"
-                        name="phone"
-                        required
-                        className="w-full h-11 px-3.5 text-xs rounded-[2px] border border-gold/30 bg-ivory text-ink focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold"
-                        placeholder={isHi ? "10 अंकों का फोन नंबर" : "+91 98765 43210"}
-                      />
-                    </div>
-                  </div>
+              {status === "error" && (
+                <div className="flex items-center gap-2 rounded-xl border border-red-500/30 bg-red-50 p-4 text-xs text-red-900">
+                  <AlertCircle className="h-4 w-4 shrink-0 text-red-600" />
+                  <span>
+                    {hi
+                      ? "तकनीकी त्रुटि। कृपया सीधे कॉल या व्हाट्सएप करें।"
+                      : "Something went wrong. Please connect with us directly via call or WhatsApp."}
+                  </span>
+                </div>
+              )}
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-[11px] font-medium uppercase tracking-[0.14em] text-gold mb-1">
-                        {isHi ? "ईमेल पता" : "Email Address"}
-                      </label>
-                      <input
-                        type="email"
-                        name="email"
-                        className="w-full h-11 px-3.5 text-xs rounded-[2px] border border-gold/30 bg-ivory text-ink focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold"
-                        placeholder="you@example.com"
-                      />
-                    </div>
+              {/* Honeypot field */}
+              <input
+                type="text"
+                name="website"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+                tabIndex={-1}
+                autoComplete="off"
+                className="hidden"
+                aria-hidden="true"
+              />
 
-                    <div>
-                      <label className="block text-[11px] font-medium uppercase tracking-[0.14em] text-gold mb-1">
-                        {isHi ? "समारोह का प्रकार" : "Event Type"}
-                      </label>
-                      <select
-                        name="eventType"
-                        className="w-full h-11 px-3.5 text-xs rounded-[2px] border border-gold/30 bg-ivory text-ink focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold uppercase tracking-wider"
-                      >
-                        <option value="Wedding">{isHi ? "विवाह समारोह (Wedding)" : "Wedding"}</option>
-                        <option value="Reception">{isHi ? "प्रीतिभोज (Reception)" : "Reception"}</option>
-                        <option value="Sangeet">{isHi ? "संगीत / मेहंदी" : "Sangeet / Mehendi"}</option>
-                        <option value="Anniversary">{isHi ? "वर्षगांठ / पारिवारिक उत्सव" : "Anniversary"}</option>
-                        <option value="Corporate">{isHi ? "व्यावसायिक बैठक" : "Corporate Meeting"}</option>
-                      </select>
-                    </div>
-                  </div>
+              {/* Name & Mobile Grid */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-ink/75 mb-1.5">
+                    {hi ? "आपका नाम" : "Your Name"} <span className="text-red-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder={hi ? "उदा. राहुल शर्मा" : "e.g. Rahul Sharma"}
+                    className={`w-full rounded-xl border bg-[#FAF5EC]/30 px-4 py-3 text-[15px] outline-none transition focus:border-[#3e0c16] focus:bg-white ${
+                      errors.name ? "border-red-500" : "border-black/15"
+                    }`}
+                  />
+                  {errors.name && <p className="mt-1 text-xs text-red-600">{errors.name}</p>}
+                </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-[11px] font-medium uppercase tracking-[0.14em] text-gold mb-1">
-                        {isHi ? "अनुमानित अतिथि संख्या" : "Estimated Guests"}
-                      </label>
-                      <input
-                        type="number"
-                        name="estimatedGuests"
-                        min="20"
-                        max="3000"
-                        className="w-full h-11 px-3.5 text-xs rounded-[2px] border border-gold/30 bg-ivory text-ink focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold"
-                        placeholder="e.g. 500"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-[11px] font-medium uppercase tracking-[0.14em] text-gold mb-1">
-                        {isHi ? "पसंदीदा स्थल" : "Preferred Sanctuary"}
-                      </label>
-                      <select
-                        name="selectedVenueSlug"
-                        className="w-full h-11 px-3.5 text-xs rounded-[2px] border border-gold/30 bg-ivory text-ink focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold uppercase tracking-wider"
-                      >
-                        <option value="marriage-lawn">{isHi ? "मैरिज लॉन" : "Marriage Lawn"}</option>
-                        <option value="party-lawn">{isHi ? "पार्टी लॉन" : "Party Lawn"}</option>
-                        <option value="hotel">{isHi ? "होटल और कमरे" : "Hotel & Rooms"}</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-[11px] font-medium uppercase tracking-[0.14em] text-gold mb-1">
-                      {isHi ? "समारोह विवरण / संदेश" : "Celebration Notes & Inquiries"}
-                    </label>
-                    <textarea
-                      name="message"
-                      rows={3}
-                      className="w-full p-3.5 text-xs rounded-[2px] border border-gold/30 bg-ivory text-ink focus:outline-none focus:border-gold focus:ring-1 focus:ring-gold"
-                      placeholder={isHi ? "अपनी विशेष आवश्यकताएं यहाँ लिखें..." : "Share any specific decor, catering, or accommodation requirements..."}
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-ink/75 mb-1.5">
+                    {hi ? "मोबाइल नंबर" : "Mobile Number"} <span className="text-red-500">*</span>
+                  </label>
+                  <div className="flex rounded-xl border border-black/15 bg-[#FAF5EC]/30 overflow-hidden focus-within:border-[#3e0c16] focus-within:bg-white">
+                    <span className="grid place-items-center bg-[#FAF5EC] px-3.5 text-xs font-semibold text-ink/75 border-r border-black/10">
+                      +91
+                    </span>
+                    <input
+                      type="tel"
+                      required
+                      maxLength={10}
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
+                      placeholder="9876543210"
+                      className="w-full bg-transparent px-4 py-3 text-[15px] outline-none"
                     />
                   </div>
+                  {errors.phone && <p className="mt-1 text-xs text-red-600">{errors.phone}</p>}
+                </div>
+              </div>
 
-                  {errorMsg && (
-                    <p className="text-xs text-maroon font-medium">{errorMsg}</p>
-                  )}
+              {/* Interest Segmented Choice */}
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-ink/75 mb-1.5">
+                  {hi ? "रुचि का क्षेत्र" : "Interested In"}
+                </label>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                  {ENQUIRY_INTERESTS.map((item) => (
+                    <button
+                      key={item.value}
+                      type="button"
+                      onClick={() => setInterest(item.value)}
+                      className={`rounded-lg border px-3 py-2 text-xs font-medium transition ${
+                        interest === item.value
+                          ? "border-[#3e0c16] bg-[#3e0c16] text-white"
+                          : "border-black/10 bg-[#FAF5EC]/40 text-ink/80 hover:border-black/30"
+                      }`}
+                    >
+                      {item.label[locale]}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
-                  <Button
-                    type="submit"
-                    disabled={isPending}
-                    variant="primary"
-                    size="lg"
-                    className="w-full justify-center gap-2"
+              {/* Event Type, Guests, and Date */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-ink/75 mb-1.5">
+                    {hi ? "समारोह" : "Event Type"}
+                  </label>
+                  <select
+                    value={eventType}
+                    onChange={(e) => setEventType(e.target.value)}
+                    className="w-full rounded-xl border border-black/15 bg-[#FAF5EC]/30 px-3.5 py-3 text-sm outline-none focus:border-[#3e0c16] focus:bg-white"
                   >
-                    <Send className="w-3.5 h-3.5 text-gold-light" />
-                    <span>{isPending ? (isHi ? "भेज रहे हैं..." : "Sending...") : (isHi ? "पूछताछ भेजें" : "Transmit Inquiry")}</span>
-                  </Button>
-                </form>
-              )}
-            </div>
-          </div>
+                    <option value="">{hi ? "-- चुनें --" : "-- Select --"}</option>
+                    {EVENT_TYPES.map((et) => (
+                      <option key={et.value} value={et.value}>
+                        {et.label[locale]}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-ink/75 mb-1.5">
+                    {hi ? "मेहमान संख्या" : "Guests"}
+                  </label>
+                  <input
+                    type="number"
+                    min="1"
+                    max="10000"
+                    value={guests}
+                    onChange={(e) => setGuests(e.target.value)}
+                    placeholder="300"
+                    className="w-full rounded-xl border border-black/15 bg-[#FAF5EC]/30 px-4 py-3 text-sm outline-none focus:border-[#3e0c16] focus:bg-white"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-ink/75 mb-1.5">
+                    {hi ? "संभावित तारीख" : "Date"}
+                  </label>
+                  <input
+                    type="date"
+                    min={new Date().toISOString().slice(0, 10)}
+                    value={eventDate}
+                    onChange={(e) => setEventDate(e.target.value)}
+                    className="w-full rounded-xl border border-black/15 bg-[#FAF5EC]/30 px-3.5 py-3 text-sm outline-none focus:border-[#3e0c16] focus:bg-white"
+                  />
+                </div>
+              </div>
+
+              {/* Message */}
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-ink/75 mb-1.5">
+                  {hi ? "विशेष आवश्यकता या संदेश" : "Message or Questions"}
+                </label>
+                <textarea
+                  rows={3}
+                  maxLength={1000}
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  placeholder={
+                    hi
+                      ? "सजावट, कमरे, कैटरिंग आदि से संबंधित कोई जानकारी..."
+                      : "Any specific requirements regarding timing, rooms, or decoration..."
+                  }
+                  className="w-full rounded-xl border border-black/15 bg-[#FAF5EC]/30 px-4 py-3 text-sm outline-none focus:border-[#3e0c16] focus:bg-white"
+                />
+              </div>
+
+              {/* Submit CTA */}
+              <button
+                type="submit"
+                disabled={status === "submitting"}
+                className="w-full rounded-full bg-[#3e0c16] px-6 py-4 text-sm font-semibold tracking-wide text-white transition hover:bg-[#5B1220] focus:ring-2 focus:ring-[#3e0c16] disabled:opacity-60 flex items-center justify-center gap-2"
+              >
+                {status === "submitting" ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>{hi ? "भेजा जा रहा है..." : "Sending..."}</span>
+                  </>
+                ) : (
+                  <span>{hi ? "पूछताछ भेजें" : "Submit Enquiry"}</span>
+                )}
+              </button>
+            </form>
+          )}
         </div>
       </div>
     </section>

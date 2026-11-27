@@ -3,7 +3,8 @@
 import React from "react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { useLocale } from "next-intl";
-import { Calendar, Phone, MessageCircle } from "lucide-react";
+import { Calendar, Phone } from "lucide-react";
+import { WhatsAppIcon } from "@/components/ui/WhatsAppIcon";
 import { site, isPlaceholder } from "@/data/site-content";
 
 export function StickyMobileBar() {
@@ -29,7 +30,7 @@ export function StickyMobileBar() {
         {/* Call Concierge - Hidden if placeholder */}
         {showCall && (
           <a
-            href={`tel:${site.phone}`}
+            href={`tel:+91${site.phone.replace(/\D/g, "")}`}
             className="flex-1 inline-flex items-center justify-center gap-1.5 h-11 px-3 border border-brand/30 text-brand bg-brand-soft hover:bg-brand/10 transition-colors rounded-full text-xs uppercase tracking-wider font-medium select-none active:scale-[0.98]"
             aria-label="Call Asha Celebration"
           >
@@ -47,7 +48,7 @@ export function StickyMobileBar() {
             className="flex-1 inline-flex items-center justify-center gap-1.5 h-11 px-3 border border-[#25D366]/40 text-[#1B803E] bg-[#25D366]/10 hover:bg-[#25D366]/20 transition-colors rounded-full text-xs uppercase tracking-wider font-medium select-none active:scale-[0.98]"
             aria-label="WhatsApp Asha Celebration"
           >
-            <MessageCircle className="w-3.5 h-3.5 text-[#25D366] shrink-0" />
+            <WhatsAppIcon className="w-3.5 h-3.5 shrink-0" size={16} />
             <span>{whatsappText}</span>
           </a>
         )}
@@ -70,7 +71,7 @@ export function StickyMobileBar() {
           </a>
         ) : (
           <Link
-            href="/booking"
+            href="/plan-your-event"
             className="flex-[2] inline-flex items-center justify-center gap-2 h-11 px-4 bg-brand text-white hover:bg-black transition-all rounded-full text-xs uppercase tracking-[0.14em] font-medium shadow-xs select-none active:scale-[0.98]"
           >
             <Calendar className="w-3.5 h-3.5 text-accent shrink-0" />

@@ -32,7 +32,7 @@ export function Hero({ locale }: { locale: Locale }) {
           <p className="mt-5 max-w-md text-lg text-ink/75">{pick(home.text, locale)}</p>
 
           <div className="mt-8 flex flex-wrap gap-4">
-            <Button href="/booking">{hi ? "इवेंट बुक करें" : "Book Your Event"}</Button>
+            <Button href="/plan-your-event">{hi ? "इवेंट बुक करें" : "Book Your Event"}</Button>
             <Button href="/hotel" variant="outline" arrow={false}>{hi ? "कमरे देखें" : "Explore Rooms"}</Button>
           </div>
 

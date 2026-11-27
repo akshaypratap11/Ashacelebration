@@ -1,17 +1,26 @@
+import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { ChevronRight } from "lucide-react";
-import { PlaceholderImage } from "@/components/ui/PlaceholderImage";
 import { isPlaceholder, pick, type Locale, type Venue } from "@/data/site-content";
 
 export function VenueHero({ v, locale }: { v: Venue; locale: Locale }) {
   const hi = locale === "hi";
   const facts = v.facts.filter((f) => !isPlaceholder(f.value));
+  const venueImage =
+    v.slug === "marriage-lawn"
+      ? "/images/venues/marriage-lawn.jpg"
+      : "/images/venues/party-lawn.jpg";
+
   return (
     <section className="relative overflow-hidden bg-brand text-white">
       <div className="absolute inset-0 opacity-40">
-        <PlaceholderImage
-          label={hi ? "फ़ोटो जल्द" : "Photo coming soon"}
-          className="!aspect-auto h-full !border-0 !bg-white/5 [&_span]:!text-white/50"
+        <Image
+          src={venueImage}
+          alt={pick(v.name, locale)}
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover"
         />
       </div>
       <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-brand via-brand/70 to-brand/30" />

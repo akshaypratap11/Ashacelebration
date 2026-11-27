@@ -1,91 +1,126 @@
-import Image from "next/image";
-import { Button } from "@/components/ui/Button";
-import { PlaceholderImage } from "@/components/ui/PlaceholderImage";
-import { QuickCheck } from "./QuickCheck";
-import { hero, site, pick, type Locale } from "@/data/site-content";
-import { cn } from "@/lib/utils";
+"use client";
 
-export function Hero({ locale }: { locale: Locale }) {
-  const isHi = locale === "hi";
+import Image from "next/image";
+import { ArrowDown, Calendar, Users, Sparkles } from "lucide-react";
+import { hero, site, type Locale } from "@/content/site";
+import { useRequestDialog } from "@/components/request/RequestDialogContext";
+
+interface HeroProps {
+  locale: Locale;
+  onOpenEnquiry?: () => void;
+}
+
+export function Hero({ locale, onOpenEnquiry }: HeroProps) {
+  const hi = locale === "hi";
+  const { openRequest } = useRequestDialog();
+
+  const triggerEnquiry = () => {
+    if (onOpenEnquiry) {
+      onOpenEnquiry();
+    } else {
+      openRequest();
+    }
+  };
 
   return (
-    <section className="relative flex min-h-[100svh] flex-col justify-end overflow-hidden bg-maroon-dark text-ivory">
-      {/* Background */}
-      <div className="absolute inset-0">
+    <section className="relative min-h-[100svh] w-full flex flex-col justify-between overflow-hidden bg-[#2A2320] text-white">
+      {/* Background Media with flat tonal wash */}
+      <div className="absolute inset-0 z-0">
         {site.heroVideo ? (
           <video
-            className="h-full w-full object-cover"
-            src={site.heroVideo}
-            poster={site.heroPoster || undefined}
-            muted
-            loop
-            playsInline
             autoPlay
-            preload="metadata"
-          />
-        ) : site.heroPoster ? (
-          <Image
-            src={site.heroPoster}
-            alt=""
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover"
-          />
+            loop
+            muted
+            playsInline
+            poster={site.heroPoster}
+            className="h-full w-full object-cover opacity-45"
+          >
+            <source src={site.heroVideo} type="video/mp4" />
+          </video>
         ) : (
-          <PlaceholderImage
-            label="Hero photo coming soon"
-            ratio="16/9"
-            className="h-full !aspect-auto opacity-20"
-          />
+          <div className="relative h-full w-full">
+            <Image
+              src="/images/hero-venue.jpg"
+              alt="Asha Celebration Grounds"
+              fill
+              priority
+              sizes="100vw"
+              className="object-cover opacity-40 transition-transform duration-1000 scale-105"
+            />
+          </div>
         )}
-        <div className="absolute inset-0 bg-gradient-to-t from-maroon-dark via-maroon-dark/65 to-maroon-dark/30" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#2A2320] via-black/40 to-black/30" />
       </div>
 
-      {/* Copy */}
-      <div className="relative mx-auto w-full max-w-[1280px] px-5 pb-12 pt-40 md:px-8 md:pt-48">
-        <p className="mb-6 text-xs font-medium uppercase tracking-[0.24em] text-gold-light">
-          {pick(hero.eyebrow, locale)}
-        </p>
+      {/* Spacer for floating navbar */}
+      <div className="h-24 sm:h-28" />
 
-        <h1
-          className={cn(
-            "max-w-5xl font-serif text-5xl sm:text-6xl md:text-7xl lg:text-8xl xl:text-[5.75rem] font-normal tracking-[-0.02em] text-ivory",
-            isHi ? "leading-[1.08]" : "leading-[0.92]"
-          )}
-        >
-          {pick(hero.titleBefore, locale)}{" "}
-          <em className="italic font-normal text-gold-light">
-            {pick(hero.titleAccent, locale)}
-          </em>{" "}
-          {pick(hero.titleAfter, locale)}
-        </h1>
+      {/* Main Content Area */}
+      <div className="relative z-10 mx-auto w-full max-w-[1280px] px-5 sm:px-8 py-12 md:py-20 flex-1 flex flex-col justify-center">
+        <div className="max-w-3xl space-y-6">
+          {/* Eyebrow badge */}
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 backdrop-blur-md">
+            <Sparkles className="h-3.5 w-3.5 text-[#b8893b]" />
+            <span className="text-xs font-medium uppercase tracking-[0.2em] text-white/90">
+              {hero.eyebrow[locale]}
+            </span>
+          </div>
 
-        <p className="mt-6 max-w-xl text-base sm:text-lg md:text-xl font-light text-ivory/80 leading-relaxed">
-          {pick(hero.sub, locale)}
-        </p>
+          {/* Large Serif Headline with Italic Accent */}
+          <h1 className="font-serif text-[clamp(2.5rem,6.5vw,5.5rem)] font-normal leading-[1.08] tracking-tight text-white">
+            {hero.titlePrefix[locale]}{" "}
+            <span className="font-serif italic font-normal text-[#EFE0BE] decoration-clone">
+              {hero.titleAccent[locale]}
+            </span>{" "}
+            {hero.titleSuffix[locale]}
+          </h1>
 
-        <div className="mt-8 flex flex-wrap items-center gap-5">
-          <Button
-            href="/booking"
-            variant="primary"
-            className="!bg-gold !text-maroon-dark hover:!bg-gold-light font-medium"
-          >
-            {isHi ? "तारीख़ देखें" : "Check Dates"}
-          </Button>
-          <Button
-            href="/plan-your-event"
-            variant="ghost"
-            className="!text-ivory/90 hover:!text-gold-light hover:!bg-transparent px-2"
-          >
-            {isHi ? "इवेंट प्लान करें →" : "Plan Your Event →"}
-          </Button>
+          {/* Subline Sentence */}
+          <p className="max-w-xl text-base sm:text-lg leading-relaxed text-white/80 font-light">
+            {hero.sub[locale]}
+          </p>
+
+          {/* Dual Action Buttons */}
+          <div className="pt-4 flex flex-wrap items-center gap-4">
+            <button
+              onClick={triggerEnquiry}
+              className="rounded-full bg-[#b8893b] px-8 py-4 text-sm font-semibold tracking-wide text-white transition duration-300 hover:bg-[#a6792f] focus:ring-2 focus:ring-white"
+            >
+              {hero.primaryCta[locale]}
+            </button>
+
+            <a
+              href="#venues"
+              className="rounded-full border border-white/30 bg-white/5 px-8 py-4 text-sm font-semibold tracking-wide text-white backdrop-blur-sm transition duration-300 hover:bg-white hover:text-[#2A2320]"
+            >
+              {hero.secondaryCta[locale]}
+            </a>
+          </div>
         </div>
       </div>
 
-      {/* Quick Availability Bar (contains the 1 gold hairline for this section) */}
-      <div className="relative mx-auto w-full max-w-[1280px] px-5 pb-10 md:px-8 md:pb-12">
-        <QuickCheck locale={locale} />
+      {/* Bottom Facts Strip (Only rendered if genuine data exists) */}
+      <div className="relative z-10 border-t border-white/10 bg-black/25 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1280px] flex-col sm:flex-row items-center justify-between gap-4 px-5 sm:px-8 py-4 text-xs text-white/70">
+          <div className="flex items-center gap-8">
+            <div className="flex items-center gap-2">
+              <Calendar className="h-4 w-4 text-[#b8893b]" />
+              <span>{hi ? "विवाह लॉन · पार्टी लॉन · होटल" : "Marriage Lawn · Party Lawn · Hotel"}</span>
+            </div>
+            <div className="hidden sm:flex items-center gap-2">
+              <Users className="h-4 w-4 text-[#b8893b]" />
+              <span>{hi ? "एक ही सुसज्जित परिसर" : "All At One Address"}</span>
+            </div>
+          </div>
+
+          <a
+            href="#venues"
+            className="flex items-center gap-1.5 text-white/80 transition hover:text-white"
+          >
+            <span>{hi ? "नीचे देखें" : "Scroll to explore"}</span>
+            <ArrowDown className="h-3.5 w-3.5 animate-bounce" />
+          </a>
+        </div>
       </div>
     </section>
   );

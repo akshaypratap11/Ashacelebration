@@ -59,7 +59,7 @@ export function Header({ locale }: { locale?: Locale }) {
             {hi ? "EN" : "हिंदी"}
           </Link>
           <Button
-            href="/booking"
+            href="/plan-your-event"
             variant="outline"
             className="!border-white !text-white hover:!bg-white hover:!text-brand"
           >
@@ -92,7 +92,7 @@ export function Header({ locale }: { locale?: Locale }) {
             </Link>
           ))}
           <div className="mt-5 flex items-center gap-3">
-            <Button href="/booking" onClick={() => setOpen(false)}>
+            <Button href="/plan-your-event" onClick={() => setOpen(false)}>
               {hi ? "बुक करें" : "Book Now"}
             </Button>
             <Link

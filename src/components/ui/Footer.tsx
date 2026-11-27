@@ -68,7 +68,7 @@ export async function Footer() {
             <ul className="space-y-2.5 text-sm text-ivory-dark/80 font-light">
               <li>
                 <Link
-                  href="/booking"
+                  href="/plan-your-event"
                   className="hover:text-gold-light transition-colors"
                 >
                   {isHi ? "तारीख देखें" : "Check Dates"}
@@ -80,6 +80,14 @@ export async function Footer() {
                   className="hover:text-gold-light transition-colors"
                 >
                   {isHi ? "गैलरी" : "Gallery"}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/track"
+                  className="hover:text-gold-light transition-colors text-gold font-medium"
+                >
+                  {isHi ? "अनुरोध ट्रैक करें" : "Track Request"}
                 </Link>
               </li>
               <li>
@@ -122,10 +130,10 @@ export async function Footer() {
                   <div className="flex items-center gap-2.5">
                     <Phone className="w-4 h-4 text-gold shrink-0" />
                     <a
-                      href={`tel:${site.phone}`}
+                      href={`tel:+91${site.phone.replace(/\D/g, "")}`}
                       className="hover:text-gold-light transition-colors"
                     >
-                      {site.phone}
+                      +91 {site.phone}
                     </a>
                   </div>
                 )}
