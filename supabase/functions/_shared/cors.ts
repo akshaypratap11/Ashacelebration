@@ -13,6 +13,7 @@ export function getCorsHeaders(req?: Request): HeadersInit {
   if (origin) {
     if (
       allowed.includes(origin) ||
+      origin.endsWith(".netlify.app") ||
       (isDev && (origin.startsWith("http://localhost:") || origin.startsWith("http://127.0.0.1:")))
     ) {
       allowOrigin = origin;

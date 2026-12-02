@@ -61,12 +61,6 @@ export function ContactSection({ locale = "en" }: ContactSectionProps) {
     trackEvent("enquiry_submit", { interest, eventType, source: "contact_section" });
 
     try {
-      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-      const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
-      if (!supabaseUrl || !anonKey) {
-        throw new Error("Missing Supabase configuration");
-      }
-
       const mappedKind =
         interest === "hotel"
           ? "hotel"
@@ -103,12 +97,10 @@ export function ContactSection({ locale = "en" }: ContactSectionProps) {
         payload.rooms = 1;
       }
 
-      const res = await fetch(`${supabaseUrl}/functions/v1/submit-request`, {
+      const res = await fetch("/api/submit-request", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          apikey: anonKey,
-          Authorization: `Bearer ${anonKey}`,
         },
         body: JSON.stringify(payload),
       });
@@ -121,9 +113,10 @@ export function ContactSection({ locale = "en" }: ContactSectionProps) {
 
       if (!res.ok) {
         const data = await res.json().catch(() => ({}));
-        if (data.errors) {
+        const fieldErrors = data.details || data.errors;
+        if (fieldErrors) {
           const formatted: Record<string, string> = {};
-          for (const [k, v] of Object.entries(data.errors)) {
+          for (const [k, v] of Object.entries(fieldErrors)) {
             formatted[k] = Array.isArray(v) ? (v[0] as string) : String(v);
           }
           setErrors(formatted);

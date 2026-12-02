@@ -289,26 +289,11 @@ export function RequestDialog({
     setServerSlotError(undefined);
     trackEvent("request_submit", { kind: formData.kind });
 
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-    const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
-    if (!supabaseUrl || !anonKey) {
-      setIsSubmitting(false);
-      setSubmissionError({
-        type: "network_error",
-        message: isHi
-          ? "कॉन्फ़िगरेशन त्रुटि। कृपया सीधे फोन या व्हाट्सएप से संपर्क करें।"
-          : "Missing configuration. Please contact us directly via call or WhatsApp.",
-      });
-      return;
-    }
-
     try {
-      const res = await fetch(`${supabaseUrl}/functions/v1/submit-request`, {
+      const res = await fetch("/api/submit-request", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          apikey: anonKey,
-          Authorization: `Bearer ${anonKey}`,
         },
         body: JSON.stringify(payload),
       });

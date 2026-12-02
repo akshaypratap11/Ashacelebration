@@ -56,21 +56,15 @@ export function Calendar({
     return `${y}-${m}`;
   }, [cursor]);
 
-  // Fetch availability from Supabase Edge Function
+  // Fetch availability via same-origin API proxy
   useEffect(() => {
     let active = true;
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-    const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
-    if (!supabaseUrl || !anonKey) return;
 
     setIsLoading(true);
     setHasError(false);
 
-    fetch(`${supabaseUrl}/functions/v1/get-availability?kind=${kind}&month=${monthStr}`, {
-      headers: {
-        apikey: anonKey,
-        Authorization: `Bearer ${anonKey}`,
-      },
+    fetch(`/api/availability?kind=${kind}&month=${monthStr}`, {
+      cache: "no-store",
     })
       .then((res) => {
         if (!res.ok) throw new Error("Failed to load availability");

@@ -116,25 +116,11 @@ export function TrackRequestClient({ locale, initialRef = "", initialLast4 = "" 
     setErrorMessage(null);
     setResult(null);
 
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-    const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
-    if (!supabaseUrl || !anonKey) {
-      setErrorMessage(
-        isHi
-          ? "कॉन्फ़िगरेशन त्रुटि। कृपया सीधे संपर्क करें।"
-          : "Missing service configuration. Please contact us directly."
-      );
-      setIsLoading(false);
-      return;
-    }
-
     try {
-      const res = await fetch(`${supabaseUrl}/functions/v1/track-request`, {
+      const res = await fetch("/api/track-request", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          apikey: anonKey,
-          Authorization: `Bearer ${anonKey}`,
         },
         body: JSON.stringify({
           ref: cleanRef,

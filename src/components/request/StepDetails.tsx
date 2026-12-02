@@ -82,21 +82,13 @@ export function StepDetails({
     }
 
     let active = true;
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-    const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
-    if (!supabaseUrl || !anonKey) return;
 
     setIsCheckingHotel(true);
     setHotelCheckError(false);
 
     fetch(
-      `${supabaseUrl}/functions/v1/get-availability?kind=hotel&checkIn=${formData.checkIn}&checkOut=${formData.checkOut}`,
-      {
-        headers: {
-          apikey: anonKey,
-          Authorization: `Bearer ${anonKey}`,
-        },
-      }
+      `/api/availability?kind=hotel&checkIn=${formData.checkIn}&checkOut=${formData.checkOut}`,
+      { cache: "no-store" }
     )
       .then((res) => {
         if (!res.ok) throw new Error("Failed to check hotel availability");

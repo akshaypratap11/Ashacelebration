@@ -41,21 +41,12 @@ export function AvailabilityCalendar({
     setFetchError(false);
 
     const kind = v.slug === "marriage-lawn" ? "marriage_lawn" : "party_lawn";
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
-    const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
-    if (!supabaseUrl || !anonKey) {
-      setLoading(false);
-      return;
-    }
 
     fetch(
-      `${supabaseUrl}/functions/v1/get-availability?kind=${kind}&month=${monthStr}`,
+      `/api/availability?kind=${kind}&month=${monthStr}`,
       {
         signal: controller.signal,
-        headers: {
-          apikey: anonKey,
-          Authorization: `Bearer ${anonKey}`,
-        },
+        cache: "no-store",
       }
     )
       .then((res) => {
